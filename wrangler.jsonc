@@ -9,7 +9,7 @@
   "kv_namespaces": [
     {
       "binding": "ALWALEED_PORTAL_KV",
-      "id": "b1bf3a60a5b54c2c9ec14d41808fc33f"
+      "id": "REPLACE_WITH_NEW_KV_NAMESPACE_ID"
     }
   ],
   "vars": {
