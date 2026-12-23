@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title id="pTitle">المنشور</title>
+  <link rel="icon" href="/assets/media/setfavicon-mxshl6ja-oips.webp" />
+  <meta id="pDesc" name="description" content="" />
+  <meta id="pKeywords" name="keywords" content="" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body{font-family:'Cairo',sans-serif;background:#f7faf8;color:#173226;}</style>
+</head>
+<body class="p-4 sm:p-8">
+  <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-lg border p-6 sm:p-10">
+    <div class="flex justify-between items-center mb-6">
+      <a id="homeLink" href="index.html?lang=ar" class="px-4 py-2 rounded-xl bg-green-50 text-[#0b8f5b] font-bold text-sm">→ العودة للرئيسية</a>
+      <button type="button" onclick="switchPostLang()" id="langBtn" class="px-3 py-1.5 rounded-xl border text-xs font-bold">English</button>
+    </div>
+    <div id="postContent" class="space-y-4">جاري تحميل المنشور...</div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('slug') || '';
+    let lang = params.get('lang') === 'en' ? 'en' : 'ar';
+    let currentPost = null;
+    const FALLBACK_POST_IMG = '/assets/media/setheroimg-mxshldol.webp';
+
+    function esc(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function safeExternalUrl(raw = '') {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '';
+      try {
+        const u = new URL(trimmed, window.location.origin);
+        if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
+      } catch (_) {}
+      return '';
+    }
+
+    function getLocalized(p, l) {
+      if (!p) return { title: '', desc: '', body: '', kw: '' };
+      const ar = p.ar || {};
+      const en = p.en || {};
+      if (l === 'en') {
+        return {
+          title: p.titleEn || en.title || p.titleAr || ar.title || 'Post',
+          desc: p.descEn || en.metaDescription || en.summary || '',
+          body: p.contentEn || p.descEn || en.summary || en.metaDescription || p.contentAr || p.descAr || ar.summary || '',
+          kw: p.keywordsEn || p.keywordsAr || ''
+        };
+      }
+      return {
+        title: p.titleAr || ar.title || p.titleEn || en.title || 'منشور',
+        desc: p.descAr || ar.metaDescription || ar.summary || '',
+        body: p.contentAr || p.descAr || ar.summary || ar.metaDescription || p.contentEn || p.descEn || en.summary || '',
+        kw: p.keywordsAr || p.keywordsEn || ''
+      };
+    }
+
+    function render() {
+      const isEn = lang === 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+      document.getElementById('langBtn').textContent = isEn ? 'العربية' : 'English';
+      document.getElementById('homeLink').textContent = isEn ? '← Back to Home' : '→ العودة للرئيسية';
+      document.getElementById('homeLink').href = `index.html?lang=${lang}`;
+
+      if (!currentPost) {
+        document.getElementById('postContent').innerHTML = `<p class="text-red-600 font-bold">${isEn ? 'Post not found.' : 'المنشور غير موجود.'}</p>`;
+        return;
+      }
+      const { title, desc, body, kw } = getLocalized(currentPost, lang);
+      document.title = title;
+      document.getElementById('pDesc').setAttribute('content', desc);
+      document.getElementById('pKeywords').setAttribute('content', kw);
+
+      const safeExt = safeExternalUrl(currentPost.url);
+      const extBtn = safeExt
+        ? `<a href="${esc(safeExt)}" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-xl border border-[#0b8f5b] text-[#0b8f5b] font-black text-sm">${isEn ? 'Portal Link' : 'الرابط المعتمد'}</a>`
+        : '';
+
+      const kwTags = kw
+        ? `<div class="flex flex-wrap gap-1.5 pt-2">${kw.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">#${esc(t)}</span>`).join('')}</div>`
+        : '';
+
+      const rawImg = String(currentPost.image || '').trim();
+      const safeImg = rawImg.startsWith('/assets/') ? rawImg : (safeExternalUrl(rawImg) || FALLBACK_POST_IMG);
+      const imgBlock = `<img src="${esc(safeImg)}" alt="${esc(title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(FALLBACK_POST_IMG)}';" class="w-full max-h-[460px] object-cover rounded-2xl my-4 shadow" />`;
+
+      document.getElementById('postContent').innerHTML = `
+        <span class="text-xs text-gray-400">${esc((currentPost.date || '').slice(0, 10))}</span>
+        <h1 class="text-2xl sm:text-4xl font-black text-[#0b8f5b] leading-snug">${esc(title)}</h1>
+        ${imgBlock}
+        <div class="text-base leading-relaxed text-gray-700 whitespace-pre-line">${esc(body)}</div>
+        ${kwTags}
+        <div class="pt-6 border-t flex flex-wrap gap-3">
+          <a href="index.html?lang=${lang}#apply-sec" class="px-6 py-3 rounded-xl bg-[#0b8f5b] text-white font-black text-sm">${isEn ? 'Submit Request' : 'تقديم طلب'}</a>
+          ${extBtn}
+        </div>`;
+    }
+
+    function switchPostLang() {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      const u = new URL(window.location.href);
+      u.searchParams.set('lang', lang);
+      history.replaceState(null, '', u.toString());
+      render();
+    }
+
+    (async () => {
+      try {
+        const res = await fetch('/api/post?slug=' + encodeURIComponent(slug));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        currentPost = data.post;
+      } catch (_) {
+        currentPost = null;
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
