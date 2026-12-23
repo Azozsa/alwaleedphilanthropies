@@ -82,7 +82,19 @@ export default {
       keywordsAr: "مؤسسة الوليد للإنسانية, طلب مساعدة في السعودية, تقديم طلب مساعدة إلكتروني, طلب مساعدة مالية, مساعدات إنسانية السعودية, المساعدات الإنسانية, الدعم الاجتماعي, برامج المساعدة, متابعة طلب المساعدة, الاستعلام عن الطلب, تقديم طلب إلكتروني, المساعدات في المملكة العربية السعودية, مساعدة الأسر, الدعم المجتمعي, السعودية",
       keywordsEn: "Alwaleed Philanthropies, humanitarian aid Saudi Arabia, financial assistance request, social support programs, application tracking, charity initiatives",
       descriptionAr: "بوابة إلكترونية باللغة العربية لتقديم طلبات المساعدة والشكاوى والمساهمات والاستعلام عن الطلبات المسجلة، مع واجهة سهلة وسريعة لمستخدمي المملكة العربية السعودية.",
-      descriptionEn: "Official electronic portal to submit assistance requests, complaints, and contributions, and track registered applications."
+      descriptionEn: "Official electronic portal to submit assistance requests, complaints, and contributions, and track registered applications.",
+      blockYemenAccess: true,
+      whatsappMessageAr: "السلام عليكم، وصل طلب جديد من بوابة المؤسسة.\nرقم الطلب: {requestId}\nالاسم: {fullName}\nرقم الهوية: {nationalId}\nالهاتف: {phone}\nالبريد: {email}\nنوع الطلب: {requestType}\nالدولة: {country}\nالمدينة: {city}\nالتفاصيل: {details}",
+      applicationFields: [
+        { key: "fullName", labelAr: "الاسم الكامل", labelEn: "Full name", type: "text", required: true, enabled: true },
+        { key: "nationalId", labelAr: "رقم الهوية / الإقامة", labelEn: "ID / Residence number", type: "text", required: true, enabled: true },
+        { key: "phone", labelAr: "رقم الهاتف", labelEn: "Phone number", type: "tel", required: true, enabled: true },
+        { key: "email", labelAr: "البريد الإلكتروني", labelEn: "Email", type: "email", required: false, enabled: true },
+        { key: "requestType", labelAr: "نوع الطلب", labelEn: "Request type", type: "select", options: ["طلب جديد", "استفسار", "شكوى", "أخرى"], required: true, enabled: true },
+        { key: "country", labelAr: "الدولة", labelEn: "Country", type: "text", required: true, enabled: true },
+        { key: "city", labelAr: "المدينة", labelEn: "City", type: "text", required: true, enabled: true },
+        { key: "details", labelAr: "تفاصيل الطلب", labelEn: "Request details", type: "textarea", required: true, enabled: true }
+      ]
     };
 
     const normalizePost = (p, idx = 0) => {
@@ -428,18 +440,19 @@ export default {
 
     if (rawPath === "/robots.txt") {
       const base = `https://${url.host}`;
-      const txt = `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\nSitemap: ${base}/sitemap.xml\n`;
+      const txt = `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\nDisallow: /submit-request.html\nDisallow: /track-request.html\nDisallow: /chat.html\nDisallow: /chat-submit.html\nDisallow: /chat-track.html\nSitemap: ${base}/sitemap.xml\n`;
       return new Response(txt, {
         headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" }
       });
     }
 
     if (rawPath === "/sitemap.xml") {
-      const posts = await getAllPosts();
+      const posts = (await getAllPosts()).filter(p => (p.status || "published") === "published" && (!p.publishAt || Date.parse(p.publishAt) <= Date.now()));
       const base = `https://${url.host}`;
       let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-      xml += `  <url><loc>${base}/?lang=ar</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>\n`;
-      xml += `  <url><loc>${base}/?lang=en</loc><changefreq>hourly</changefreq><priority>0.9</priority></url>\n`;
+      for (const [path, priority] of [["/ar", "1.0"], ["/en", "0.9"], ["/ar/who-we-are", "0.7"], ["/en/who-we-are", "0.7"], ["/ar/projects", "0.8"], ["/en/projects", "0.8"], ["/ar/campaigns", "0.8"], ["/en/campaigns", "0.8"]]) {
+        xml += `  <url><loc>${base}${path}</loc><changefreq>weekly</changefreq><priority>${priority}</priority></url>\n`;
+      }
       for (const p of posts) {
         const slug = encodeURIComponent(p.slug || p.id);
         xml += `  <url><loc>${base}/post.html?slug=${slug}&amp;lang=ar</loc><changefreq>daily</changefreq><priority>0.85</priority></url>\n`;
@@ -476,6 +489,7 @@ export default {
       }
       const kvSettings = await getKV("settings", {});
       const settings = { ...defaultSettings, ...(kvSettings && typeof kvSettings === "object" ? kvSettings : {}) };
+      if (!Array.isArray(settings.applicationFields) || !settings.applicationFields.length) settings.applicationFields = defaultSettings.applicationFields;
       if (!Array.isArray(settings.heroGallery) || !settings.heroGallery.length) {
         settings.heroGallery = [settings.heroImg || defaultSettings.heroImg].filter(Boolean);
       }
@@ -514,11 +528,20 @@ export default {
     }
 
     if (rawPath === "/api/apply" && request.method === "POST") {
+      const settingsForAccess = { ...defaultSettings, ...(await getKV("settings", {})) };
+      if (isYemenIP && settingsForAccess.blockYemenAccess !== false) return Response.json({ error: "region_blocked", country: "YE" }, { status: 403, headers: { ...cors, "Cache-Control": "no-store" } });
       const body = await request.json().catch(() => ({}));
+      const declaredCountry = String(body.country || "").trim().toLowerCase();
+      const declaredYemen = /^(ye|yemen|اليمن|الجمهورية اليمنية)$/.test(declaredCountry) || String(body.phone || "").replace(/[\s()-]/g, "").startsWith("+967");
+      if (declaredYemen && settingsForAccess.blockYemenAccess !== false) return Response.json({ error: "region_blocked", country: "YE" }, { status: 403, headers: { ...cors, "Cache-Control": "no-store" } });
+      const fields = Array.isArray(settingsForAccess.applicationFields) ? settingsForAccess.applicationFields : defaultSettings.applicationFields;
+      const enabledFields = fields.filter(f => f && f.enabled !== false);
+      const missingDynamic = enabledFields.some(f => f.required && (!String((body.customFields && body.customFields[f.key]) ?? body[f.key] ?? "").trim()));
       const required = ["fullName", "nationalId", "phone", "requestType", "country", "city", "details"];
-      if (required.some(k => typeof body[k] !== "string" || !body[k].trim()) ||
-          body.fullName.length > 120 || body.nationalId.length > 30 || body.phone.length > 30 ||
-          body.details.length > 3000 || body.email && (typeof body.email !== "string" || body.email.length > 254)) {
+      if (missingDynamic || required.some(k => typeof body[k] !== "string" || !body[k].trim()) ||
+          body.fullName.length > 120 || body.nationalId.length > 30 || body.phone.length > 40 ||
+          body.details.length > 3000 || body.email && (typeof body.email !== "string" || body.email.length > 254) ||
+          (body.customFields && JSON.stringify(body.customFields).length > 12000)) {
         return Response.json({ error: "invalid_input" }, { status: 400, headers: { ...cors, "Cache-Control": "no-store" } });
       }
       const apps = await getKV("applications", []);
@@ -552,6 +575,8 @@ export default {
     }
 
     if (rawPath === "/api/track" && request.method === "GET") {
+      const settingsForAccess = { ...defaultSettings, ...(await getKV("settings", {})) };
+      if (isYemenIP && settingsForAccess.blockYemenAccess !== false) return Response.json({ error: "region_blocked", country: "YE" }, { status: 403, headers: { ...cors, "Cache-Control": "no-store" } });
       const q = (url.searchParams.get("q") || "").trim();
       const phone = (url.searchParams.get("phone") || "").replace(/[^0-9+]/g, "");
       if (!q || phone.length < 7) return Response.json({ error: "verification_required" }, { status: 400, headers: { ...cors, "Cache-Control": "no-store" } });
@@ -693,6 +718,21 @@ export default {
 
       if (rawPath === "/api/admin/settings" && request.method === "POST") {
         const body = await request.json();
+        if (body.applicationFields !== undefined) {
+          if (!Array.isArray(body.applicationFields) || body.applicationFields.length > 40) return Response.json({ error: "invalid_application_fields" }, { status: 400, headers: adminHeaders });
+          const allowedTypes = ["text", "email", "tel", "number", "textarea", "select", "date"];
+          body.applicationFields = body.applicationFields.map((f, i) => ({
+            key: String(f.key || `custom_${i+1}`).toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40),
+            labelAr: String(f.labelAr || f.key || "حقل جديد").slice(0, 100),
+            labelEn: String(f.labelEn || f.labelAr || f.key || "New field").slice(0, 100),
+            type: allowedTypes.includes(f.type) ? f.type : "text",
+            required: f.required === true,
+            enabled: f.enabled !== false,
+            options: Array.isArray(f.options) ? f.options.slice(0, 30).map(x => String(x).slice(0, 80)) : []
+          }));
+        }
+        body.blockYemenAccess = body.blockYemenAccess !== false;
+        body.whatsappMessageAr = String(body.whatsappMessageAr || "").slice(0, 3000);
         const mirrorEnabled = body.mirrorToRepo !== false;
         if (mirrorEnabled && (env.GITHUB_TOKEN && env.GITHUB_REPO)) {
           if (body.logoUrl) body.logoUrl = await mirrorImageToRepo(body.logoUrl, "logo");
@@ -891,6 +931,7 @@ export default {
       if (matchedPost) {
         const kvSettings = await getKV("settings", {});
         const settings = { ...defaultSettings, ...(kvSettings && typeof kvSettings === "object" ? kvSettings : {}) };
+      if (!Array.isArray(settings.applicationFields) || !settings.applicationFields.length) settings.applicationFields = defaultSettings.applicationFields;
         return new Response(renderPostHtml(matchedPost, langFromPath, `https://${url.host}`, settings), {
           headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=3600" }
         });
@@ -931,9 +972,22 @@ export default {
       }
     }
 
+    if (assetRes && env.HTMLRewriter && (assetRes.headers.get("Content-Type") || "").includes("text/html")) {
+      const siteSettingsRaw = await getKV("settings", {});
+      const siteSettings = { ...defaultSettings, ...(siteSettingsRaw && typeof siteSettingsRaw === "object" ? siteSettingsRaw : {}) };
+      const pageLang = /(^|\/)en(\/|\.|$)/i.test(rawPath) || url.searchParams.get("lang") === "en" ? "en" : "ar";
+      const pageKeywords = pageLang === "en" ? (siteSettings.keywordsEn || siteSettings.keywordsAr) : (siteSettings.keywordsAr || siteSettings.keywordsEn);
+      const pageDescription = pageLang === "en" ? (siteSettings.descriptionEn || siteSettings.descriptionAr) : (siteSettings.descriptionAr || siteSettings.descriptionEn);
+      assetRes = new HTMLRewriter()
+        .on('link[rel~="icon"]', { element(e) { if (siteSettings.faviconUrl) e.setAttribute("href", siteSettings.faviconUrl); } })
+        .on('meta[name="keywords"]', { element(e) { if (pageKeywords) e.setAttribute("content", pageKeywords); } })
+        .on('meta[name="description"]', { element(e) { if (pageDescription) e.setAttribute("content", pageDescription); } })
+        .transform(assetRes);
+    }
+
     if (assetRes && /\.(png|jpe?g|webp|gif|avif|svg|ico|woff2?|css|js)$/i.test(rawPath)) {
       const h = new Headers(assetRes.headers);
-      h.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      h.set("Cache-Control", "public, max-age=2592000, stale-while-revalidate=604800");
       return new Response(assetRes.body, { status: assetRes.status, statusText: assetRes.statusText, headers: h });
     }
     return assetRes;
