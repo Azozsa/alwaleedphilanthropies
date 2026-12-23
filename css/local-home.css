@@ -1,0 +1,74 @@
+/* Local request additions. Original site styles and animation files remain untouched. */
+.ap-hero-actions {
+  position: absolute !important;
+  z-index: 30 !important;
+  inset-inline: 0;
+  bottom: clamp(42px, 8vh, 112px);
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 2.2vw, 24px);
+  flex-wrap: wrap;
+  width: 100%;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  direction: inherit;
+}
+.ap-hero-actions .ap-hero-btn {
+  position: relative !important;
+  z-index: 31 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: min(290px, 42vw);
+  min-height: 72px;
+  padding: 13px 30px;
+  border-radius: 27px;
+  color: #fff !important;
+  font-family: inherit;
+  font-size: clamp(19px, 2.6vw, 31px);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.ap-hero-actions .ap-primary { background: #008b59 !important; border: 3px solid #008b59; }
+.ap-hero-actions .ap-secondary { background: rgba(25,35,31,.88) !important; border: 4px solid #f4f7f5; }
+.ap-hero-actions .ap-hero-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(0,0,0,.25); }
+.ap-menu-request-link > a { font-weight: 700 !important; }
+#ap-local-chat {
+  position: fixed;
+  z-index: 2147483000;
+  inset-inline-end: 18px;
+  bottom: 92px;
+  width: min(390px, calc(100vw - 28px));
+  padding: 18px;
+  color: #23372c;
+  background: #fff;
+  border: 1px solid rgba(0,110,55,.22);
+  border-radius: 18px;
+  box-shadow: 0 18px 55px rgba(0,0,0,.25);
+  direction: rtl;
+  font-family: inherit;
+}
+#ap-local-chat .ap-chat-head { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#007b42; font-size:18px; }
+#ap-local-chat .ap-chat-close { width:36px; height:36px; border:0; border-radius:50%; background:#eef6f1; color:#17452e; font-size:26px; cursor:pointer; }
+#ap-local-chat .ap-chat-intro { margin:12px 0; color:#5d6b62; font-size:14px; }
+#ap-local-chat .ap-chat-option { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; padding:13px 15px; border-radius:11px; background:#00833d; color:#fff; text-decoration:none; font-weight:700; }
+#ap-local-chat .ap-chat-option:hover { background:#006b35; }
+@media (max-width: 650px) {
+  .ap-hero-actions { bottom: clamp(46px, 8.5vh, 110px); gap: 12px; padding: 0 20px; }
+  .ap-hero-actions .ap-hero-btn { width: min(100%, 650px); min-width: 0; min-height: 58px; padding: 10px 16px; border-radius: 19px; font-size: clamp(18px, 5vw, 23px); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .ap-hero-actions { bottom: 18px; gap: 10px; }
+  .ap-hero-actions .ap-hero-btn { min-height: 48px; }
+}
