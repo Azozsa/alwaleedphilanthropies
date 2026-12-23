@@ -1,37 +1,60 @@
-/* Unified request integration: submits to the existing Cloudflare Worker API. */
+/* Dynamic request form, international phone input and WhatsApp handoff. */
 (function(){
  const form=document.getElementById('requestForm');
- if(form) form.addEventListener('submit',async function(e){
-  e.preventDefault();
-  if(!form.reportValidity()) return;
-  const fd=new FormData(form), result=document.getElementById('requestResult');
-  const payload={fullName:String(fd.get('fullName')||'').trim(),nationalId:String(fd.get('nationalId')||'').trim(),phone:String(fd.get('phone')||'').trim(),email:String(fd.get('email')||'').trim(),requestType:String(fd.get('requestType')||''),country:String(fd.get('country')||''),city:String(fd.get('city')||''),details:String(fd.get('details')||'').trim()};
-  if(!payload.fullName||!payload.nationalId||!payload.phone||!payload.requestType||!payload.country||!payload.city||!payload.details){show(result,'يرجى استكمال الحقول المطلوبة.');return;}
-  const submit=form.querySelector('[type="submit"]'); if(submit) submit.disabled=true;
-  try{
-   const res=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});
-   const data=await res.json().catch(()=>({}));
-   if(!res.ok) throw new Error(data.error==='duplicate'?'يوجد طلب سابق مسجل بهذه البيانات.': 'تعذر إرسال الطلب حالياً. يرجى المحاولة لاحقاً.');
-   if(data.duplicate){show(result,'يوجد طلب سابق مسجل. للاستعلام استخدم رقم الطلب ورقم الهاتف المسجل.');return;}
-   if(!data.success||!data.item||!data.item.id) throw new Error('لم يتم تأكيد استلام الطلب من الخادم.');
-   show(result,'<strong>تم إرسال الطلب إلى النظام.</strong><p>رقم الطلب: <b dir="ltr">'+escapeHtml(data.item.id)+'</b></p><p>احتفظ بالرقم ورقم الهاتف المسجل للاستعلام عن الحالة.</p>'); form.reset();
-  }catch(err){show(result,escapeHtml(err.message||'حدث خطأ في الاتصال.'));}
-  finally{if(submit) submit.disabled=false;}
- });
- const track=document.getElementById('trackForm');
- if(track) track.addEventListener('submit',async function(e){
-  e.preventDefault(); const id=(document.getElementById('demoId')?.value||'').trim();
-  const phone=(document.getElementById('trackPhone')?.value||'').trim(); const box=document.getElementById('trackResult');
-  if(!id||!phone){show(box,'أدخل رقم الطلب ورقم الهاتف المسجل للتحقق من الملكية.');return;}
-  try{
-   const url='/api/track?q='+encodeURIComponent(id)+'&phone='+encodeURIComponent(phone);
-   const res=await fetch(url,{cache:'no-store'}); const data=await res.json().catch(()=>({}));
-   if(!res.ok) throw new Error('تعذر التحقق من البيانات.');
-   if(!Array.isArray(data.items)||!data.items.length){show(box,'لم يتم العثور على طلب مطابق. تحقق من رقم الطلب والهاتف المسجل.');return;}
-   const item=data.items[0];
-   show(box,'<strong>بيانات حالة الطلب</strong><p>رقم الطلب: <b dir="ltr">'+escapeHtml(item.id)+'</b></p><p>الحالة: '+escapeHtml(item.status||'قيد الانتظار')+'</p><p>تاريخ التقديم: '+escapeHtml(item.createdAt||'')+'</p>');
-  }catch(err){show(box,escapeHtml(err.message||'حدث خطأ في الاتصال.'));}
- });
+ const DEFAULT_FIELDS=[
+  {key:'fullName',labelAr:'الاسم الكامل',type:'text',required:true,enabled:true},
+  {key:'nationalId',labelAr:'رقم الهوية / الإقامة',type:'text',required:true,enabled:true},
+  {key:'phone',labelAr:'رقم الهاتف',type:'tel',required:true,enabled:true},
+  {key:'email',labelAr:'البريد الإلكتروني',type:'email',required:false,enabled:true},
+  {key:'requestType',labelAr:'نوع الطلب',type:'select',options:['طلب جديد','استفسار','شكوى','أخرى'],required:true,enabled:true},
+  {key:'country',labelAr:'الدولة',type:'text',required:true,enabled:true},
+  {key:'city',labelAr:'المدينة',type:'text',required:true,enabled:true},
+  {key:'details',labelAr:'تفاصيل الطلب',type:'textarea',required:true,enabled:true}
+ ];
+ let settings={}, phoneWidget=null, detectedCountry='sa';
+ const $=id=>document.getElementById(id);
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function show(el,html){if(!el)return;el.className='ap-result show';el.innerHTML=html;}
- function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function renderFields(){
+  const host=$('requestFields'); if(!host)return;
+  const fields=(Array.isArray(settings.applicationFields)&&settings.applicationFields.length?settings.applicationFields:DEFAULT_FIELDS).filter(f=>f.enabled!==false);
+  host.innerHTML=fields.map(f=>{
+   const key=esc(f.key), label=esc(f.labelAr||f.labelEn||f.key), req=f.required?'required':'', star=f.required?' *':'';
+   let control='';
+   if(f.type==='textarea') control=`<textarea id="rf_${key}" name="${key}" maxlength="3000" ${req}></textarea>`;
+   else if(f.type==='select') control=`<select id="rf_${key}" name="${key}" ${req}><option value="">اختر</option>${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+   else control=`<input id="rf_${key}" name="${key}" type="${['email','tel','number','date'].includes(f.type)?f.type:'text'}" ${f.type==='tel'?'autocomplete="tel"':''} ${req} maxlength="${f.type==='tel'?40:250}">`;
+   return `<div class="ap-field ${f.type==='textarea'?'full':''}"><label for="rf_${key}">${label}${star}</label>${control}</div>`;
+  }).join('');
+  const phone=$('rf_phone');
+  if(phone&&window.intlTelInput){phoneWidget=window.intlTelInput(phone,{initialCountry:detectedCountry,separateDialCode:true,nationalMode:true,preferredCountries:['sa','ae','ye','kw','qa','eg'],utilsScript:'https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js'});}
+ }
+ async function loadConfig(){try{const r=await fetch('/api/config',{cache:'no-store'});const d=await r.json();settings=d.settings||{};detectedCountry=String(d.country||'SA').toLowerCase();if(!/^[a-z]{2}$/.test(detectedCountry))detectedCountry='sa';if(d.isYemen&&settings.blockYemenAccess!==false){document.body.innerHTML='<main class="ap-main"><section class="ap-card"><h1 class="ap-title">الخدمة غير متاحة من موقع اتصالك الحالي</h1><p class="ap-intro">لا يمكن استخدام خدمة تقديم الطلبات أو الاستعلام من هذا الاتصال.</p><a class="ap-btn" href="/">العودة للرئيسية</a></section></main>';return false;}return true;}catch(_){settings={};return true;}}
+ if(form){loadConfig().then(ok=>{if(ok)renderFields();});form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  const host=$('requestFields'), customFields={};host.querySelectorAll('input,select,textarea').forEach(el=>{customFields[el.name]=el.value.trim();});
+  const phoneInput=$('rf_phone');const phone=phoneWidget&&phoneWidget.getNumber?phoneWidget.getNumber():((phoneInput&&phoneInput.value)||'').trim();
+  if(phoneInput&&phoneWidget&&phoneWidget.isValidNumber&&!phoneWidget.isValidNumber()){show($('requestResult'),'يرجى إدخال رقم هاتف دولي صحيح مع مفتاح الدولة.');return;}
+  const payload={...customFields,customFields,phone};
+  const requiredCore=['fullName','nationalId','phone','requestType','country','city','details'];
+  if(requiredCore.some(k=>!String(payload[k]||'').trim())){show($('requestResult'),'يرجى التأكد من تعبئة الحقول الأساسية المطلوبة من الإدارة.');return;}
+  const submit=form.querySelector('[type="submit"]');if(submit)submit.disabled=true;
+  let waWindow=null;try{waWindow=window.open('about:blank','_blank');}catch(_){}
+  try{
+   const res=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});const data=await res.json().catch(()=>({}));
+   if(res.status===403&&data.error==='region_blocked')throw new Error('الخدمة غير متاحة من بلد الاتصال الحالي.');
+   if(!res.ok)throw new Error(data.error==='duplicate'?'يوجد طلب سابق مسجل بهذه البيانات.':'تعذر إرسال الطلب حالياً. يرجى المحاولة لاحقاً.');
+   if(data.duplicate){if(waWindow)waWindow.close();show($('requestResult'),'يوجد طلب سابق مسجل. للاستعلام استخدم رقم الطلب ورقم الهاتف المسجل.');return;}
+   if(!data.success||!data.item||!data.item.id)throw new Error('لم يتم تأكيد استلام الطلب من الخادم.');
+   const values={...payload,requestId:data.item.id};let message=String(settings.whatsappMessageAr||'السلام عليكم، وصل طلب جديد. رقم الطلب: {requestId}');
+   message=message.replace(/\{([a-zA-Z0-9_]+)\}/g,(_,k)=>String(values[k]??''));
+   const extraLines=Object.entries(customFields).filter(([k,v])=>!['fullName','nationalId','phone','email','requestType','country','city','details'].includes(k)&&String(v||'').trim()).map(([k,v])=>k+': '+v);
+   if(extraLines.length)message+='\n\nالحقول الإضافية:\n'+extraLines.join('\n');
+   const wa=String(settings.whatsapp||'').replace(/\D/g,'');
+   if(wa){const link='https://wa.me/'+wa+'?text='+encodeURIComponent(message);if(waWindow)waWindow.location.href=link;else window.location.href=link;}
+   else if(waWindow)waWindow.close();
+   show($('requestResult'),'<strong>تم تسجيل الطلب بنجاح.</strong><p>رقم الطلب: <b dir="ltr">'+esc(data.item.id)+'</b></p><p>سيتم فتح واتساب برسالة جاهزة إلى جهة الاستقبال. اضغط إرسال داخل واتساب لإتمام الإرسال.</p>');form.reset();if(phoneWidget)phoneWidget.setCountry('sa');
+  }catch(err){if(waWindow)waWindow.close();show($('requestResult'),esc(err.message||'حدث خطأ في الاتصال.'));}finally{if(submit)submit.disabled=false;}
+ });}
+ const track=$('trackForm');if(track)track.addEventListener('submit',async e=>{e.preventDefault();const id=($('demoId')?.value||'').trim(),phone=($('trackPhone')?.value||'').trim(),box=$('trackResult');if(!id||!phone){show(box,'أدخل رقم الطلب ورقم الهاتف المسجل للتحقق من الملكية.');return;}try{const r=await fetch('/api/track?q='+encodeURIComponent(id)+'&phone='+encodeURIComponent(phone),{cache:'no-store'}),d=await r.json().catch(()=>({}));if(r.status===403&&d.error==='region_blocked')throw new Error('الخدمة غير متاحة من بلد الاتصال الحالي.');if(!r.ok)throw new Error('تعذر التحقق من البيانات.');if(!Array.isArray(d.items)||!d.items.length){show(box,'لم يتم العثور على طلب مطابق.');return;}const a=d.items[0];show(box,'<strong>بيانات حالة الطلب</strong><p>رقم الطلب: <b dir="ltr">'+esc(a.id)+'</b></p><p>الحالة: '+esc(a.status||'قيد الانتظار')+'</p><p>تاريخ التقديم: '+esc(a.createdAt||'')+'</p>');}catch(err){show(box,esc(err.message));}});
 })();
