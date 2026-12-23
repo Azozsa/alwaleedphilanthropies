@@ -449,14 +449,19 @@ export default {
     if (rawPath === "/sitemap.xml") {
       const posts = (await getAllPosts()).filter(p => (p.status || "published") === "published" && (!p.publishAt || Date.parse(p.publishAt) <= Date.now()));
       const base = `https://${url.host}`;
-      let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-      for (const [path, priority] of [["/ar", "1.0"], ["/en", "0.9"], ["/ar/who-we-are", "0.7"], ["/en/who-we-are", "0.7"], ["/ar/projects", "0.8"], ["/en/projects", "0.8"], ["/ar/campaigns", "0.8"], ["/en/campaigns", "0.8"]]) {
-        xml += `  <url><loc>${base}${path}</loc><changefreq>weekly</changefreq><priority>${priority}</priority></url>\n`;
+      let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
+      const staticPages = [["/ar", "1.0", "/en"], ["/en", "0.9", "/ar"], ["/ar/who-we-are", "0.7", "/en/who-we-are"], ["/en/who-we-are", "0.7", "/ar/who-we-are"], ["/ar/projects", "0.8", "/en/projects"], ["/en/projects", "0.8", "/ar/projects"], ["/ar/campaigns", "0.8", "/en/campaigns"], ["/en/campaigns", "0.8", "/ar/campaigns"]];
+      for (const [path, priority, alternate] of staticPages) {
+        const arPath = path.startsWith("/ar") ? path : alternate;
+        const enPath = path.startsWith("/en") ? path : alternate;
+        xml += `  <url><loc>${base}${path}</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="${base}${arPath}"/><xhtml:link rel="alternate" hreflang="en-SA" href="${base}${enPath}"/><xhtml:link rel="alternate" hreflang="x-default" href="${base}/ar"/><changefreq>weekly</changefreq><priority>${priority}</priority></url>\n`;
       }
       for (const p of posts) {
         const slug = encodeURIComponent(p.slug || p.id);
-        xml += `  <url><loc>${base}/post.html?slug=${slug}&amp;lang=ar</loc><changefreq>daily</changefreq><priority>0.85</priority></url>\n`;
-        xml += `  <url><loc>${base}/post.html?slug=${slug}&amp;lang=en</loc><changefreq>daily</changefreq><priority>0.8</priority></url>\n`;
+        const arPost = `${base}/post.html?slug=${slug}&amp;lang=ar`;
+        const enPost = `${base}/post.html?slug=${slug}&amp;lang=en`;
+        xml += `  <url><loc>${arPost}</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="${arPost}"/><xhtml:link rel="alternate" hreflang="en-SA" href="${enPost}"/><changefreq>weekly</changefreq><priority>0.85</priority></url>\n`;
+        xml += `  <url><loc>${enPost}</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="${arPost}"/><xhtml:link rel="alternate" hreflang="en-SA" href="${enPost}"/><changefreq>weekly</changefreq><priority>0.8</priority></url>\n`;
       }
       xml += `</urlset>`;
       return new Response(xml, {
@@ -529,6 +534,10 @@ export default {
 
     if (rawPath === "/api/apply" && request.method === "POST") {
       const body = await request.json().catch(() => ({}));
+      // Load the same saved field schema used by the public form. The previous
+      // release referenced an undefined settingsForAccess variable here.
+      const savedAccessSettings = await getKV("settings", {});
+      const settingsForAccess = { ...defaultSettings, ...(savedAccessSettings && typeof savedAccessSettings === "object" ? savedAccessSettings : {}) };
       const fields = Array.isArray(settingsForAccess.applicationFields) ? settingsForAccess.applicationFields : defaultSettings.applicationFields;
       const enabledFields = fields.filter(f => f && f.enabled !== false);
       const missingDynamic = enabledFields.some(f => f.required && (!String((body.customFields && body.customFields[f.key]) ?? body[f.key] ?? "").trim()));
@@ -932,18 +941,20 @@ export default {
 
     // The supplied original website is a static export with ar.html/en.html entry documents.
     // Preserve deep language URLs while serving the matching original language shell.
+    // Resolve language routes to the static language shell, then continue through
+    // the same HTML metadata pipeline instead of returning before SEO headers run.
+    let assetRequest = request;
     if (rawPath === "/ar" || rawPath.startsWith("/ar/")) {
       const target = new URL(request.url);
       target.pathname = "/ar.html";
-      return env.ASSETS.fetch(new Request(target.toString(), request));
-    }
-    if (rawPath === "/en" || rawPath.startsWith("/en/")) {
+      assetRequest = new Request(target.toString(), request);
+    } else if (rawPath === "/en" || rawPath.startsWith("/en/")) {
       const target = new URL(request.url);
       target.pathname = "/en.html";
-      return env.ASSETS.fetch(new Request(target.toString(), request));
+      assetRequest = new Request(target.toString(), request);
     }
 
-    let assetRes = await env.ASSETS.fetch(request);
+    let assetRes = await env.ASSETS.fetch(assetRequest);
     if (assetRes && assetRes.status === 404) {
       const notFound = await env.ASSETS.fetch(new Request(new URL("/404.html", url.origin), request));
       if (notFound && notFound.ok) return new Response(notFound.body, { status: 404, headers: notFound.headers });
@@ -959,6 +970,7 @@ export default {
           .on("html", { element(e) { e.setAttribute("lang", lang); e.setAttribute("dir", lang === "en" ? "ltr" : "rtl"); } })
           .on('meta[name="keywords"]', { element(e) { if (kw) e.setAttribute("content", kw); } })
           .on('meta[name="description"]', { element(e) { if (desc) e.setAttribute("content", desc); } })
+          .on("head", { element(e) { e.append('<meta name="geo.region" content="SA"><meta name="geo.placename" content="Saudi Arabia"><meta http-equiv="content-language" content="' + (lang === "en" ? "en-SA" : "ar-SA") + '">', { html: true }); } })
           .transform(assetRes);
         return assetRes;
       }
@@ -974,6 +986,9 @@ export default {
         .on('link[rel~="icon"]', { element(e) { if (siteSettings.faviconUrl) e.setAttribute("href", siteSettings.faviconUrl); } })
         .on('meta[name="keywords"]', { element(e) { if (pageKeywords) e.setAttribute("content", pageKeywords); } })
         .on('meta[name="description"]', { element(e) { if (pageDescription) e.setAttribute("content", pageDescription); } })
+        .on("head", { element(e) {
+          e.append('<meta name="geo.region" content="SA"><meta name="geo.placename" content="Saudi Arabia"><meta http-equiv="content-language" content="' + (pageLang === "en" ? "en-SA" : "ar-SA") + '">', { html: true });
+        } })
         .transform(assetRes);
     }
 
