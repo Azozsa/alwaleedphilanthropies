@@ -83,7 +83,7 @@ export default {
       keywordsEn: "Alwaleed Philanthropies, humanitarian aid Saudi Arabia, financial assistance request, social support programs, application tracking, charity initiatives",
       descriptionAr: "بوابة إلكترونية باللغة العربية لتقديم طلبات المساعدة والشكاوى والمساهمات والاستعلام عن الطلبات المسجلة، مع واجهة سهلة وسريعة لمستخدمي المملكة العربية السعودية.",
       descriptionEn: "Official electronic portal to submit assistance requests, complaints, and contributions, and track registered applications.",
-      blockYemenAccess: true,
+      blockYemenAccess: false,
       whatsappMessageAr: "السلام عليكم، وصل طلب جديد من بوابة المؤسسة.\nرقم الطلب: {requestId}\nالاسم: {fullName}\nرقم الهوية: {nationalId}\nالهاتف: {phone}\nالبريد: {email}\nنوع الطلب: {requestType}\nالدولة: {country}\nالمدينة: {city}\nالتفاصيل: {details}",
       applicationFields: [
         { key: "fullName", labelAr: "الاسم الكامل", labelEn: "Full name", type: "text", required: true, enabled: true },
@@ -528,12 +528,7 @@ export default {
     }
 
     if (rawPath === "/api/apply" && request.method === "POST") {
-      const settingsForAccess = { ...defaultSettings, ...(await getKV("settings", {})) };
-      if (isYemenIP && settingsForAccess.blockYemenAccess !== false) return Response.json({ error: "region_blocked", country: "YE" }, { status: 403, headers: { ...cors, "Cache-Control": "no-store" } });
       const body = await request.json().catch(() => ({}));
-      const declaredCountry = String(body.country || "").trim().toLowerCase();
-      const declaredYemen = /^(ye|yemen|اليمن|الجمهورية اليمنية)$/.test(declaredCountry) || String(body.phone || "").replace(/[\s()-]/g, "").startsWith("+967");
-      if (declaredYemen && settingsForAccess.blockYemenAccess !== false) return Response.json({ error: "region_blocked", country: "YE" }, { status: 403, headers: { ...cors, "Cache-Control": "no-store" } });
       const fields = Array.isArray(settingsForAccess.applicationFields) ? settingsForAccess.applicationFields : defaultSettings.applicationFields;
       const enabledFields = fields.filter(f => f && f.enabled !== false);
       const missingDynamic = enabledFields.some(f => f.required && (!String((body.customFields && body.customFields[f.key]) ?? body[f.key] ?? "").trim()));
@@ -575,8 +570,6 @@ export default {
     }
 
     if (rawPath === "/api/track" && request.method === "GET") {
-      const settingsForAccess = { ...defaultSettings, ...(await getKV("settings", {})) };
-      if (isYemenIP && settingsForAccess.blockYemenAccess !== false) return Response.json({ error: "region_blocked", country: "YE" }, { status: 403, headers: { ...cors, "Cache-Control": "no-store" } });
       const q = (url.searchParams.get("q") || "").trim();
       const phone = (url.searchParams.get("phone") || "").replace(/[^0-9+]/g, "");
       if (!q || phone.length < 7) return Response.json({ error: "verification_required" }, { status: 400, headers: { ...cors, "Cache-Control": "no-store" } });
@@ -731,7 +724,6 @@ export default {
             options: Array.isArray(f.options) ? f.options.slice(0, 30).map(x => String(x).slice(0, 80)) : []
           }));
         }
-        body.blockYemenAccess = body.blockYemenAccess !== false;
         body.whatsappMessageAr = String(body.whatsappMessageAr || "").slice(0, 3000);
         const mirrorEnabled = body.mirrorToRepo !== false;
         if (mirrorEnabled && (env.GITHUB_TOKEN && env.GITHUB_REPO)) {

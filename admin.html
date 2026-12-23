@@ -179,7 +179,6 @@
       </div>
       <div class="border rounded-2xl p-4 space-y-3 bg-slate-50">
         <h3 class="font-black">إعدادات استقبال الطلبات</h3>
-        <label class="flex items-center gap-2 text-sm"><input id="setBlockYemen" type="checkbox" checked> حظر التقديم والاستعلام للاتصالات التي تصنفها Cloudflare على أنها من اليمن (IP، وليس الجنسية)</label>
         <div><label class="text-xs font-bold">قالب رسالة واتساب (يمكن استخدام {requestId} و{fullName} و{nationalId} و{phone} و{email} و{requestType} و{country} و{city} و{details})</label><textarea id="setWaMessage" rows="6" class="w-full p-2 border rounded-xl"></textarea></div>
         <div class="flex items-center justify-between gap-2"><b class="text-sm">حقول نموذج تقديم الطلب</b><button type="button" onclick="addApplicationField()" class="px-3 py-2 bg-violet-700 text-white rounded-lg text-sm">+ إضافة حقل</button></div>
         <div id="applicationFieldsEditor" class="space-y-2"></div>
@@ -803,7 +802,6 @@
       document.getElementById('setKwEn').value = s.keywordsEn || '';
       document.getElementById('setDescAr').value = s.descriptionAr || '';
       document.getElementById('setDescEn').value = s.descriptionEn || '';
-      document.getElementById('setBlockYemen').checked = s.blockYemenAccess !== false;
       document.getElementById('setWaMessage').value = s.whatsappMessageAr || '';
       renderApplicationFieldsEditor(s.applicationFields || []);
 
@@ -1066,7 +1064,6 @@
           keywordsEn: document.getElementById('setKwEn').value.trim(),
           descriptionAr: document.getElementById('setDescAr').value.trim(),
           descriptionEn: document.getElementById('setDescEn').value.trim(),
-          blockYemenAccess: document.getElementById('setBlockYemen').checked,
           whatsappMessageAr: document.getElementById('setWaMessage').value.trim(),
           applicationFields: applicationFieldsDraft,
           mirrorToRepo: Boolean(document.getElementById('setMirrorRepo')?.checked)

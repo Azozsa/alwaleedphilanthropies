@@ -114,3 +114,7 @@
   .Cover_fullHeight__nISDT .Cover_bg__pz2ug { opacity: .35 !important; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* V5: keep the Saudi 2025 report feature visible in the home flow. */
+.Cover_latestCampaign__OpYed{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:112;}
+.Cover_latestCampaign__OpYed .Cover_lcImage__JgSIO img{display:block;object-fit:cover;}
