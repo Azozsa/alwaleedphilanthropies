@@ -41,7 +41,7 @@
   e.preventDefault();if(!form.reportValidity())return;
   const host=$('requestFields'), customFields={};host.querySelectorAll('input,select,textarea').forEach(el=>{customFields[el.name]=el.value.trim();});
   const phoneInput=$('rf_phone');const phone=phoneWidget&&phoneWidget.getNumber?phoneWidget.getNumber():((phoneInput&&phoneInput.value)||'').trim();
-  if(phoneInput&&phoneWidget&&phoneWidget.isValidNumber&&!phoneWidget.isValidNumber()){show($('requestResult'),'يرجى إدخال رقم هاتف دولي صحيح مع مفتاح الدولة.');return;}
+  if(phoneInput&&phoneWidget){const digits=String(phone||'').replace(/\D/g,'');if(digits.length<8||digits.length>15){show($('requestResult'),'يرجى إدخال رقم هاتف صحيح مع اختيار الدولة ومفتاح الاتصال الدولي.');phoneInput.focus();return;}}
   const countrySelect=$('rf_country');
   const countryCode=countrySelect?countrySelect.value:'SA';
   const countryName=countrySelect?countrySelect.options[countrySelect.selectedIndex].text:'المملكة العربية السعودية';
@@ -50,21 +50,24 @@
   const requiredCore=['fullName','nationalId','phone','requestType','country','city','details'];
   if(requiredCore.some(k=>!String(payload[k]||'').trim())){show($('requestResult'),'يرجى التأكد من تعبئة الحقول الأساسية المطلوبة من الإدارة.');return;}
   const submit=form.querySelector('[type="submit"]');if(submit)submit.disabled=true;
-  let waWindow=null;try{waWindow=window.open('about:blank','_blank');}catch(_){}
   try{
    const res=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});const data=await res.json().catch(()=>({}));
    if(!res.ok)throw new Error(data.error==='duplicate'?'يوجد طلب سابق مسجل بهذه البيانات.':'تعذر إرسال الطلب حالياً. يرجى المحاولة لاحقاً.');
-   if(data.duplicate){if(waWindow)waWindow.close();show($('requestResult'),'يوجد طلب سابق مسجل. للاستعلام استخدم رقم الطلب ورقم الهاتف المسجل.');return;}
+   if(data.duplicate){show($('requestResult'),'يوجد طلب سابق مسجل برقم الهوية هذا. انتقل إلى صفحة الاستعلام وأدخل رقم الهوية لمعرفة الحالة.');return;}
    if(!data.success||!data.item||!data.item.id)throw new Error('لم يتم تأكيد استلام الطلب من الخادم.');
    const values={...payload,requestId:data.item.id};let message=String(settings.whatsappMessageAr||'السلام عليكم، وصل طلب جديد. رقم الطلب: {requestId}');
    message=message.replace(/\{([a-zA-Z0-9_]+)\}/g,(_,k)=>String(values[k]??''));
    const extraLines=Object.entries(customFields).filter(([k,v])=>!['fullName','nationalId','phone','email','requestType','country','city','details'].includes(k)&&String(v||'').trim()).map(([k,v])=>k+': '+v);
    if(extraLines.length)message+='\n\nالحقول الإضافية:\n'+extraLines.join('\n');
    const wa=String(settings.whatsapp||'').replace(/\D/g,'');
-   if(wa){const link='https://wa.me/'+wa+'?text='+encodeURIComponent(message);if(waWindow)waWindow.location.href=link;else window.location.href=link;}
-   else if(waWindow)waWindow.close();
-   show($('requestResult'),'<strong>تم تسجيل الطلب بنجاح.</strong><p>رقم الطلب: <b dir="ltr">'+esc(data.item.id)+'</b></p><p>سيتم فتح واتساب برسالة جاهزة إلى جهة الاستقبال. اضغط إرسال داخل واتساب لإتمام الإرسال.</p>');form.reset();if(phoneWidget)phoneWidget.setCountry('sa');if(countrySelect)countrySelect.value='SA';
-  }catch(err){if(waWindow)waWindow.close();show($('requestResult'),esc(err.message||'حدث خطأ في الاتصال.'));}finally{if(submit)submit.disabled=false;}
+   const mayUseWhatsApp=data.whatsappAllowed===true && countryCode!=='YE';
+   let liveStatus='';
+   try{const check=await fetch('/api/track?nationalId='+encodeURIComponent(payload.nationalId),{cache:'no-store'});const checked=await check.json();if(check.ok&&checked.items&&checked.items[0])liveStatus='<p>حالة الطلب الحالية: <strong>'+esc(checked.items[0].status||'قيد الانتظار')+'</strong></p>';}catch(_){liveStatus='<p>يمكنك متابعة الحالة لاحقاً من صفحة الاستعلام.</p>';}
+   const statusLine=mayUseWhatsApp&&wa?'<p>سيتم تحويلك إلى واتساب لإرسال إشعار الاستلام.</p>':'<p>تم استلام طلبك. لا تتطلب هذه الخطوة التواصل عبر واتساب.</p>';
+   show($('requestResult'),'<strong>تم تسجيل الطلب بنجاح.</strong><p>رقم الطلب: <b dir="ltr">'+esc(data.item.id)+'</b></p>'+liveStatus+statusLine+'<p><a href="track-request.html">استعلام عن الطلب برقم الهوية</a></p>');
+   if(mayUseWhatsApp&&wa){const link='https://wa.me/'+wa+'?text='+encodeURIComponent(message);setTimeout(()=>window.location.assign(link),1400);}
+   form.reset();if(phoneWidget)phoneWidget.setCountry('sa');if(countrySelect)countrySelect.value='SA';
+  }catch(err){show($('requestResult'),esc(err.message||'حدث خطأ في الاتصال.'));}finally{if(submit)submit.disabled=false;}
  });}
- const track=$('trackForm');if(track)track.addEventListener('submit',async e=>{e.preventDefault();const id=($('demoId')?.value||'').trim(),phone=($('trackPhone')?.value||'').trim(),box=$('trackResult');if(!id||!phone){show(box,'أدخل رقم الطلب ورقم الهاتف المسجل للتحقق من الملكية.');return;}try{const r=await fetch('/api/track?q='+encodeURIComponent(id)+'&phone='+encodeURIComponent(phone),{cache:'no-store'}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error('تعذر التحقق من البيانات.');if(!Array.isArray(d.items)||!d.items.length){show(box,'لم يتم العثور على طلب مطابق.');return;}const a=d.items[0];show(box,'<strong>بيانات حالة الطلب</strong><p>رقم الطلب: <b dir="ltr">'+esc(a.id)+'</b></p><p>الحالة: '+esc(a.status||'قيد الانتظار')+'</p><p>تاريخ التقديم: '+esc(a.createdAt||'')+'</p>');}catch(err){show(box,esc(err.message));}});
+ const track=$('trackForm');if(track)track.addEventListener('submit',async e=>{e.preventDefault();const nationalId=($('trackNationalId')?.value||'').trim(),box=$('trackResult');if(!nationalId){show(box,'أدخل رقم الهوية أو الإقامة المسجل في الطلب.');return;}try{const r=await fetch('/api/track?nationalId='+encodeURIComponent(nationalId),{cache:'no-store'}),d=await r.json().catch(()=>({}));if(r.status===429)throw new Error('تم تجاوز عدد المحاولات. حاول بعد عشر دقائق.');if(!r.ok)throw new Error('تعذر التحقق من البيانات.');if(!Array.isArray(d.items)||!d.items.length){show(box,'لم يتم العثور على طلب مطابق لرقم الهوية.');return;}const a=d.items[0];show(box,'<strong>حالة الطلب</strong><p>الحالة: '+esc(a.status||'قيد الانتظار')+'</p><p>تاريخ التقديم: '+esc(a.createdAt||'')+'</p>');}catch(err){show(box,esc(err.message));}});
 })();

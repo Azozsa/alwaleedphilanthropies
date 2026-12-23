@@ -450,7 +450,7 @@ export default {
       const posts = (await getAllPosts()).filter(p => (p.status || "published") === "published" && (!p.publishAt || Date.parse(p.publishAt) <= Date.now()));
       const base = `https://${url.host}`;
       let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
-      const staticPages = [["/ar", "1.0", "/en"], ["/en", "0.9", "/ar"], ["/ar/who-we-are", "0.7", "/en/who-we-are"], ["/en/who-we-are", "0.7", "/ar/who-we-are"], ["/ar/projects", "0.8", "/en/projects"], ["/en/projects", "0.8", "/ar/projects"], ["/ar/campaigns", "0.8", "/en/campaigns"], ["/en/campaigns", "0.8", "/ar/campaigns"]];
+      const staticPages = [["/ar", "1.0", "/en"], ["/en", "0.9", "/ar"], ["/ar/who-we-are", "0.7", "/en/who-we-are"], ["/en/who-we-are", "0.7", "/ar/who-we-are"], ["/ar/projects", "0.8", "/en/projects"], ["/en/projects", "0.8", "/ar/projects"], ["/ar/campaigns", "0.8", "/en/campaigns"], ["/ar/quality-policy", "0.6", "/en/quality-policy"], ["/ar/annual-achievements", "0.7", "/en/annual-achievements"], ["/ar/what-we-do", "0.7", "/en/what-we-do"], ["/ar/how-we-think", "0.6", "/en/how-we-think"], ["/ar/areas-of-impact", "0.7", "/en/areas-of-impact"], ["/ar/news", "0.8", "/en/news"], ["/en/campaigns", "0.8", "/ar/campaigns"]];
       for (const [path, priority, alternate] of staticPages) {
         const arPath = path.startsWith("/ar") ? path : alternate;
         const enPath = path.startsWith("/en") ? path : alternate;
@@ -544,6 +544,7 @@ export default {
       const required = ["fullName", "nationalId", "phone", "requestType", "country", "city", "details"];
       if (missingDynamic || required.some(k => typeof body[k] !== "string" || !body[k].trim()) ||
           body.fullName.length > 120 || body.nationalId.length > 30 || body.phone.length > 40 ||
+          !/^[A-Z]{2}$/.test(String(body.countryCode || "")) || (String(body.phone).replace(/\D/g, "").length < 8 || String(body.phone).replace(/\D/g, "").length > 15) ||
           body.details.length > 3000 || body.email && (typeof body.email !== "string" || body.email.length > 254) ||
           (body.customFields && JSON.stringify(body.customFields).length > 12000)) {
         return Response.json({ error: "invalid_input" }, { status: 400, headers: { ...cors, "Cache-Control": "no-store" } });
@@ -575,18 +576,24 @@ export default {
       });
       await setKV("chats", chats);
 
-      return Response.json({ success: true, item: { id: newApp.id, status: newApp.status, createdAt: newApp.createdAt }, isYemen: isYemenIP }, { headers: { ...cors, "Cache-Control": "no-store" } });
+      return Response.json({ success: true, item: { id: newApp.id, status: newApp.status, createdAt: newApp.createdAt }, whatsappAllowed: !(isYemenIP || String(body.countryCode || "").toUpperCase() === "YE") }, { headers: { ...cors, "Cache-Control": "no-store" } });
     }
 
     if (rawPath === "/api/track" && request.method === "GET") {
-      const q = (url.searchParams.get("q") || "").trim();
-      const phone = (url.searchParams.get("phone") || "").replace(/[^0-9+]/g, "");
-      if (!q || phone.length < 7) return Response.json({ error: "verification_required" }, { status: 400, headers: { ...cors, "Cache-Control": "no-store" } });
+      const nationalId = (url.searchParams.get("nationalId") || "").replace(/\s+/g, "").slice(0, 30);
+      if (nationalId.length < 6) return Response.json({ error: "verification_required" }, { status: 400, headers: { ...cors, "Cache-Control": "no-store" } });
+      // Basic edge throttling to reduce automated ID enumeration.
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const bucket = Math.floor(Date.now() / 600000);
+      const rateKey = `track-rate:${bucket}:${ip}`;
+      const attempts = Number(await kvStore?.get(rateKey) || 0);
+      if (attempts >= 8) return Response.json({ error: "rate_limited" }, { status: 429, headers: { ...cors, "Cache-Control": "no-store" } });
+      if (kvStore) await kvStore.put(rateKey, String(attempts + 1), { expirationTtl: 720 });
       const apps = await getKV("applications", []);
-      const found = apps.filter(a => a.id === q && String(a.phone || a.whatsapp || "").replace(/[^0-9+]/g, "") === phone);
-      // Return only the minimum status fields, never identity or contact details.
-      const items = found.map(a => ({ id: a.id, status: a.status, createdAt: a.createdAt, updatedAt: a.updatedAt, approvedAmount: a.approvedAmount, feesAmount: a.feesAmount, adminNote: a.adminNote }));
-      return Response.json({ items, isYemen: isYemenIP }, { headers: { ...cors, "Cache-Control": "no-store" } });
+      const found = apps.find(a => String(a.nationalId || "").replace(/\s+/g, "") === nationalId);
+      // Never return identity/contact data or the full record.
+      const items = found ? [{ status: found.status || "قيد الانتظار", createdAt: found.createdAt, updatedAt: found.updatedAt, approvedAmount: found.approvedAmount, feesAmount: found.feesAmount, adminNote: found.adminNote }] : [];
+      return Response.json({ items }, { headers: { ...cors, "Cache-Control": "no-store" } });
     }
 
     if (rawPath === "/api/chat" && (request.method === "GET" || request.method === "POST")) {
@@ -944,7 +951,9 @@ export default {
     // Resolve language routes to the static language shell, then continue through
     // the same HTML metadata pipeline instead of returning before SEO headers run.
     let assetRequest = request;
-    if (rawPath === "/ar" || rawPath.startsWith("/ar/")) {
+    const infoPages = {"/ar/who-we-are":"/pages/who-we-are.html", "/ar/quality-policy":"/pages/quality-policy.html", "/ar/annual-achievements":"/pages/annual-achievements.html", "/ar/what-we-do":"/pages/what-we-do.html", "/ar/how-we-think":"/pages/how-we-think.html", "/ar/areas-of-impact":"/pages/areas-of-impact.html", "/ar/news":"/pages/news.html"};
+    if (infoPages[rawPath]) { const target = new URL(request.url); target.pathname = infoPages[rawPath]; assetRequest = new Request(target.toString(), request); }
+    else if (rawPath === "/ar" || rawPath.startsWith("/ar/")) {
       const target = new URL(request.url);
       target.pathname = "/ar.html";
       assetRequest = new Request(target.toString(), request);
