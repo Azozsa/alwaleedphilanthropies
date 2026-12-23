@@ -1,0 +1,116 @@
+/* V4: stable, single-layer hero; preserve the original visual language. */
+.Cover_fullHeight__nISDT {
+  height: 100svh !important;
+  min-height: 620px;
+  max-height: 1100px;
+  overflow: clip;
+}
+.Cover_fullHeight__nISDT .Cover_cover___8QYZ {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100svh !important;
+  min-height: 620px;
+  max-height: 1100px;
+  overflow: hidden !important;
+}
+/* The original template renders a second sticky copy of the hero title for
+   its scroll choreography. It overlaps on modern browsers and looks doubled. */
+.Cover_fullHeight__nISDT > .Cover_content__8k644 {
+  display: none !important;
+}
+.Cover_fullHeight__nISDT .Cover_cover___8QYZ > .Cover_content__8k644 {
+  position: absolute !important;
+  inset: 0 !important;
+  width: min(90%, 920px) !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(80px, 13vh, 150px) clamp(22px, 5vw, 76px) clamp(150px, 20vh, 220px) !important;
+  box-sizing: border-box;
+  z-index: 4 !important;
+  color: #fff !important;
+  pointer-events: none;
+}
+.Cover_fullHeight__nISDT .Cover_video__cpW9G {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden;
+  z-index: 1 !important;
+}
+.Cover_fullHeight__nISDT .Cover_video__cpW9G video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  background: #18231d;
+}
+.Cover_fullHeight__nISDT .Cover_bg__pz2ug {
+  opacity: .24 !important;
+  pointer-events: none;
+}
+.Cover_fullHeight__nISDT .Cover_title__oqjbY,
+.Cover_fullHeight__nISDT .Cover_subtitle__vrmfL {
+  max-width: 100%;
+  text-shadow: 0 2px 18px rgba(0,0,0,.34);
+}
+.Cover_fullHeight__nISDT .Cover_title__oqjbY h1 {
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere;
+}
+.ap-geo-blocked {
+  position: fixed;
+  z-index: 2147483646;
+  inset: auto 16px 16px 16px;
+  max-width: 680px;
+  margin-inline: auto;
+  padding: 16px 20px;
+  border: 1px solid rgba(160,35,35,.25);
+  border-radius: 14px;
+  color: #6f2020;
+  background: #fff8f7;
+  box-shadow: 0 12px 40px rgba(0,0,0,.18);
+  direction: rtl;
+  text-align: right;
+  font: inherit;
+}
+@media (max-width: 800px) {
+  .Cover_fullHeight__nISDT,
+  .Cover_fullHeight__nISDT .Cover_cover___8QYZ {
+    min-height: min(760px, 100svh) !important;
+    height: 100svh !important;
+  }
+  .Cover_fullHeight__nISDT .Cover_cover___8QYZ > .Cover_content__8k644 {
+    width: 100% !important;
+    align-items: center;
+    text-align: center;
+    padding: 110px 22px 170px !important;
+  }
+  .Cover_fullHeight__nISDT .Cover_title__oqjbY { padding-bottom: 1.25rem; }
+  .Cover_fullHeight__nISDT .Cover_title__oqjbY h1 {
+    font-size: clamp(30px, 7vw, 48px) !important;
+    line-height: 1.4 !important;
+  }
+  .Cover_fullHeight__nISDT .Cover_subtitle__vrmfL h3 {
+    font-size: clamp(19px, 4.5vw, 27px) !important;
+  }
+}
+@media (max-width: 480px) {
+  .Cover_fullHeight__nISDT .Cover_cover___8QYZ > .Cover_content__8k644 {
+    padding: 100px 18px 180px !important;
+  }
+  .ap-hero-actions { bottom: 28px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .Cover_fullHeight__nISDT video { display: none !important; }
+  .Cover_fullHeight__nISDT .Cover_bg__pz2ug { opacity: .35 !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
