@@ -44,7 +44,7 @@ export default {
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
 
-    const kvStore = env.ALWALEED_KV;
+    const kvStore = env.ALWALEED_PORTAL_KV;
 
     const getKV = async (key, fallback) => {
       if (!kvStore) return fallback;

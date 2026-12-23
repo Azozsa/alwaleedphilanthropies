@@ -1,5 +1,5 @@
 {
-  "name": "alwaled",
+  "name": "alwaleed-philanthropies-new",
   "main": "_worker.js",
   "compatibility_date": "2026-12-18",
   "assets": {
@@ -8,8 +8,8 @@
   },
   "kv_namespaces": [
     {
-      "binding": "ALWALEED_KV",
-      "id": "e3cda9f1a3b24ba8aeb3d964d61daf32"
+      "binding": "ALWALEED_PORTAL_KV",
+      "id": "REPLACE_WITH_NEW_KV_NAMESPACE_ID"
     }
   ],
   "vars": {
