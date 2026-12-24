@@ -20,7 +20,8 @@
       .sidebar.mobile-open { display: flex; }
     }
   </style>
-<meta name="robots" content="noindex,nofollow"></head>
+  <meta name="robots" content="noindex,nofollow">
+</head>
 <body>
   <div class="wa-app">
     <aside id="convSidebar" class="sidebar">
@@ -38,6 +39,7 @@
       <header class="bg-[#0b8f5b] text-white px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="btnAllChats" type="button" onclick="handleAllChatsClick()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-black whitespace-nowrap">💬 المحادثات</button>
+          <button type="button" onclick="goPreviousChatPage()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold whitespace-nowrap">← رجوع</button>
           <a id="homeReturnLink" href="/index.html?fromChat=1" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold whitespace-nowrap">→ الرئيسية</a>
           <img id="chatOrgLogo" src="/assets/media/setlogo-mxshlb3g.webp" alt="شعار المؤسسة" class="w-9 h-9 rounded-full object-contain bg-white p-1 flex-shrink-0" />
           <div class="min-w-0">
@@ -71,9 +73,32 @@
     </div>
   </div>
 
+  <!-- Non-mandatory notification popup -->
+  <div id="chatNotifPopup" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.5);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this) this.style.display='none'">
+    <div style="background:#fff;max-width:410px;width:100%;border-radius:18px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);">
+      <div style="font-size:17px;font-weight:900;color:#0b8f5b;margin-bottom:8px;">🔔 تفعيل الإشعارات</div>
+      <p style="font-size:13px;color:#475569;margin:0 0 16px;">فعّل إشعارات المتصفح ليصلك تنبيه فوري عند وصول أي رسالة جديدة.</p>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+        <button type="button" onclick="allowChatPopupNotif()" style="padding:11px;border:0;border-radius:11px;background:#0b8f5b;color:#fff;font-weight:900;cursor:pointer;">تفعيل الآن</button>
+        <button type="button" onclick="document.getElementById('chatNotifPopup').style.display='none'" style="padding:11px 14px;border:1px solid #cbd5e1;border-radius:11px;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer;">لاحقاً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA install banner -->
+  <div id="chatPwaBanner" style="display:none;position:fixed;bottom:16px;left:16px;z-index:110;background:#fff;border:1px solid #cbd5e1;border-right:4px solid #0b8f5b;border-radius:14px;padding:12px 14px;max-width:340px;box-shadow:0 12px 28px rgba(0,0,0,.16);">
+    <div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:4px;">📲 تثبيت صفحة الدردشة</div>
+    <div id="chatPwaText" style="font-size:11.5px;color:#475569;margin-bottom:8px;">ثبّت التطبيق على الهاتف أو الكمبيوتر للوصول السريع.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" onclick="dismissChatPwa()" style="padding:6px 10px;border:0;border-radius:8px;background:#e2e8f0;font-size:11.5px;cursor:pointer;">إغلاق</button>
+      <button id="chatPwaInstallBtn" type="button" onclick="installChatPwa()" style="padding:6px 12px;border:0;border-radius:8px;background:#0b8f5b;color:#fff;font-weight:800;font-size:11.5px;cursor:pointer;">تثبيت</button>
+    </div>
+  </div>
+
   <script>
     const qs = new URLSearchParams(window.location.search);
     const isAdmin = qs.get('role') === 'admin';
+    const isEmbed = qs.get('embed') === '1';
     const adminPass = localStorage.getItem('admin_chat_pass') || '';
     const DEFAULT_LOGO = '/assets/media/setlogo-mxshlb3g.webp';
     let orgName = 'مؤسسة الوليد للإنسانية';
@@ -98,6 +123,16 @@
     let allChatMeta = {};
     let dirTick = 0;
     let swRegistration = null;
+    let chatDeferredPrompt = null;
+
+    function goPreviousChatPage() {
+      if (isEmbed && window.parent && typeof window.parent.closeLiveChatModal === 'function') {
+        window.parent.closeLiveChatModal();
+        return;
+      }
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = '/index.html?fromChat=1';
+    }
 
     function esc(str = '') {
       return String(str)
@@ -329,19 +364,12 @@
     async function showSystemOrSwNotification(title, body, targetUrl, tag = 'chat-msg') {
       playAlertTone();
       showInAppToast(title, body, targetUrl);
-
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
       const reg = swRegistration || (await registerServiceWorker());
       if (reg && reg.active) {
         reg.active.postMessage({
-          type: 'SHOW_NOTIFICATION',
-          title,
-          body,
-          icon: orgLogo,
-          badge: orgLogo,
-          tag,
-          url: targetUrl
+          type: 'SHOW_NOTIFICATION', title, body, icon: orgLogo, badge: orgLogo, tag, url: targetUrl
         });
         return;
       }
@@ -365,6 +393,14 @@
         if (reg) await subscribePushForSession(reg, sid);
         showSystemOrSwNotification(orgName, 'تم تفعيل إشعارات المؤسسة بنجاح.', `/chat.html?sid=${encodeURIComponent(sid)}`, 'enabled');
       }
+    }
+
+    async function allowChatPopupNotif() {
+      await enableNotifications();
+      const popup = document.getElementById('chatNotifPopup');
+      if (popup) popup.style.display = 'none';
+      const inp = document.getElementById('msgInput');
+      if (inp) inp.focus();
     }
 
     function triggerNewMessageAlert(msg) {
@@ -424,12 +460,7 @@
           const durStr = `${String(Math.floor(recSeconds / 60)).padStart(2, '0')}:${String(recSeconds % 60).padStart(2, '0')}`;
           const reader = new FileReader();
           reader.onload = () => {
-            pendingMedia = {
-              mediaType: 'audio',
-              mediaData: reader.result,
-              mediaName: `voice_${Date.now()}.webm`,
-              duration: durStr
-            };
+            pendingMedia = { mediaType: 'audio', mediaData: reader.result, mediaName: `voice_${Date.now()}.webm`, duration: durStr };
             document.getElementById('attachmentLabel').textContent = `تسجيل صوتي جاهز (${durStr})`;
             document.getElementById('attachmentPreview').style.display = 'flex';
           };
@@ -452,15 +483,9 @@
       const src = safeMediaSrc(m.mediaData);
       if (!src) return '';
       const name = esc(m.mediaName || 'file');
-      if (m.mediaType === 'image') {
-        return `<img src="${esc(src)}" alt="${name}" loading="lazy" decoding="async" class="max-w-xs rounded-xl mt-1.5 border" />`;
-      }
-      if (m.mediaType === 'video') {
-        return `<video src="${esc(src)}" controls class="max-w-xs rounded-xl mt-1.5 border"></video>`;
-      }
-      if (m.mediaType === 'audio') {
-        return `<div class="mt-1.5"><audio src="${esc(src)}" controls class="max-w-full"></audio>${m.duration ? `<span class="text-[10px] text-slate-500">المدة: ${esc(m.duration)}</span>` : ''}</div>`;
-      }
+      if (m.mediaType === 'image') return `<img src="${esc(src)}" alt="${name}" loading="lazy" decoding="async" class="max-w-xs rounded-xl mt-1.5 border" />`;
+      if (m.mediaType === 'video') return `<video src="${esc(src)}" controls class="max-w-xs rounded-xl mt-1.5 border"></video>`;
+      if (m.mediaType === 'audio') return `<div class="mt-1.5"><audio src="${esc(src)}" controls class="max-w-full"></audio>${m.duration ? `<span class="text-[10px] text-slate-500">المدة: ${esc(m.duration)}</span>` : ''}</div>`;
       return `<a href="${esc(src)}" download="${name}" class="inline-block mt-1.5 text-xs underline font-bold">تحميل المرفق: ${name}</a>`;
     }
 
@@ -502,10 +527,7 @@
           const newestKey = String(newest.id || newest.time || msgs.length);
           const prevKey = localStorage.getItem('last_seen_msg_' + sid) || lastSeenMsgId;
           const isIncoming = isAdmin ? newest.sender !== 'admin' : newest.sender === 'admin';
-
-          if (checkNotify && prevKey && newestKey !== prevKey && isIncoming) {
-            triggerNewMessageAlert(newest);
-          }
+          if (checkNotify && prevKey && newestKey !== prevKey && isIncoming) triggerNewMessageAlert(newest);
           lastSeenMsgId = newestKey;
           localStorage.setItem('last_seen_msg_' + sid, newestKey);
         }
@@ -549,6 +571,36 @@
       if (isAdmin) await loadAdminDirectory();
     }
 
+    function isIosSafariChat() {
+      const ua = navigator.userAgent || '';
+      const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      return isIos && !isStandalone;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      chatDeferredPrompt = e;
+      if (sessionStorage.getItem('chat_pwa_dismissed') !== '1') {
+        const b = document.getElementById('chatPwaBanner');
+        if (b) b.style.display = 'block';
+      }
+    });
+
+    function dismissChatPwa() {
+      sessionStorage.setItem('chat_pwa_dismissed', '1');
+      const b = document.getElementById('chatPwaBanner');
+      if (b) b.style.display = 'none';
+    }
+
+    async function installChatPwa() {
+      if (!chatDeferredPrompt) return;
+      chatDeferredPrompt.prompt();
+      try { await chatDeferredPrompt.userChoice; } catch (_) {}
+      chatDeferredPrompt = null;
+      dismissChatPwa();
+    }
+
     syncNotifPermissionUI();
     loadSiteInfo();
     refreshHeaderTitle();
@@ -562,6 +614,19 @@
       document.getElementById('convSidebar').style.display = 'none';
       document.getElementById('btnAllChats').style.display = 'none';
     }
+    if (isEmbed) {
+      const homeLink = document.getElementById('homeReturnLink');
+      if (homeLink) homeLink.style.display = 'none';
+    }
+    // Notification popup is shown only when clicking notification/chat actions, not automatically on page load.
+    if (!isEmbed && isIosSafariChat() && sessionStorage.getItem('chat_pwa_dismissed') !== '1') {
+      const b = document.getElementById('chatPwaBanner');
+      const t = document.getElementById('chatPwaText');
+      const btn = document.getElementById('chatPwaInstallBtn');
+      if (t) t.textContent = 'من Safari اضغط على زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".';
+      if (btn) btn.style.display = 'none';
+      if (b) b.style.display = 'block';
+    }
     loadMessages(false);
     setInterval(() => {
       if (document.hidden && !isAdmin) return;
@@ -570,5 +635,6 @@
       if (isAdmin && (++dirTick % 3 === 0)) loadAdminDirectory();
     }, 3500);
   </script>
-<script defer src="/js/site-runtime.js"></script></body>
+  <script defer src="/js/site-runtime.js"></script>
+</body>
 </html>
