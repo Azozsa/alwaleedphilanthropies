@@ -1,0 +1,2 @@
+/* Conservative performance pass: defer off-screen images without changing layout or content. */
+(function(){'use strict';if(!('loading'in HTMLImageElement.prototype))return;var imgs=document.querySelectorAll('main img, .page-content img, footer img');imgs.forEach(function(img,i){if(i>1&&!img.closest('.Header_logo__X2AKx,.Footer_iso__GvEix')){if(!img.hasAttribute('loading'))img.loading='lazy';if(!img.hasAttribute('decoding'))img.decoding='async';}});})();

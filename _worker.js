@@ -592,7 +592,7 @@ export default {
       const apps = await getKV("applications", []);
       const found = apps.find(a => String(a.nationalId || "").replace(/\s+/g, "") === nationalId);
       // Never return identity/contact data or the full record.
-      const items = found ? [{ status: found.status || "قيد الانتظار", createdAt: found.createdAt, updatedAt: found.updatedAt, approvedAmount: found.approvedAmount, feesAmount: found.feesAmount, adminNote: found.adminNote }] : [];
+      const items = found ? [{ status: found.status || "قيد الانتظار", createdAt: found.createdAt, updatedAt: found.updatedAt }] : [];
       return Response.json({ items }, { headers: { ...cors, "Cache-Control": "no-store" } });
     }
 
@@ -951,7 +951,18 @@ export default {
     // Resolve language routes to the static language shell, then continue through
     // the same HTML metadata pipeline instead of returning before SEO headers run.
     let assetRequest = request;
-    const infoPages = {"/ar/who-we-are":"/pages/who-we-are.html", "/ar/quality-policy":"/pages/quality-policy.html", "/ar/annual-achievements":"/pages/annual-achievements.html", "/ar/what-we-do":"/pages/what-we-do.html", "/ar/how-we-think":"/pages/how-we-think.html", "/ar/areas-of-impact":"/pages/areas-of-impact.html", "/ar/news":"/pages/news.html"};
+    if (rawPath === "/" || rawPath === "/index.html") {
+      const explicit = url.searchParams.get("lang");
+      const accept = (request.headers.get("Accept-Language") || "").toLowerCase();
+      const preferred = explicit === "en" ? "en" : explicit === "ar" ? "ar" : (accept.includes("ar") || !accept || !accept.includes("en")) ? "ar" : "en";
+      const target = new URL(request.url);
+      target.pathname = preferred === "en" ? "/en.html" : "/ar.html";
+      assetRequest = new Request(target.toString(), request);
+    }
+    const infoPages = {
+      "/ar/who-we-are":"/pages/who-we-are.html", "/ar/quality-policy":"/pages/quality-policy.html", "/ar/annual-achievements":"/pages/annual-achievements.html", "/ar/what-we-do":"/pages/what-we-do.html", "/ar/how-we-think":"/pages/how-we-think.html", "/ar/areas-of-impact":"/pages/areas-of-impact.html", "/ar/news":"/pages/news.html",
+      "/en/who-we-are":"/pages/en/who-we-are.html", "/en/quality-policy":"/pages/en/quality-policy.html", "/en/annual-achievements":"/pages/en/annual-achievements.html", "/en/what-we-do":"/pages/en/what-we-do.html", "/en/how-we-think":"/pages/en/how-we-think.html", "/en/areas-of-impact":"/pages/en/areas-of-impact.html", "/en/news":"/pages/en/news.html"
+    };
     if (infoPages[rawPath]) { const target = new URL(request.url); target.pathname = infoPages[rawPath]; assetRequest = new Request(target.toString(), request); }
     else if (rawPath === "/ar" || rawPath.startsWith("/ar/")) {
       const target = new URL(request.url);
@@ -970,7 +981,7 @@ export default {
       return assetRes;
     }
     if (rawPath === "/" || rawPath === "/index.html") {
-      const lang = url.searchParams.get("lang") === "en" ? "en" : "ar";
+      const lang = url.searchParams.get("lang") === "en" ? "en" : url.searchParams.get("lang") === "ar" ? "ar" : new URL(assetRequest.url).pathname === "/en.html" ? "en" : "ar";
       const settings = await getKV("settings", null);
       if (settings && env.HTMLRewriter) {
         const kw = lang === "en" ? (settings.keywordsEn || settings.keywordsAr) : (settings.keywordsAr || settings.keywordsEn);

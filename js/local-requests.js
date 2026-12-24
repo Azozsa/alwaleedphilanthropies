@@ -40,8 +40,8 @@
  if(form){loadConfig().then(ok=>{if(ok)renderFields();});form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
   const host=$('requestFields'), customFields={};host.querySelectorAll('input,select,textarea').forEach(el=>{customFields[el.name]=el.value.trim();});
-  const phoneInput=$('rf_phone');const phone=phoneWidget&&phoneWidget.getNumber?phoneWidget.getNumber():((phoneInput&&phoneInput.value)||'').trim();
-  if(phoneInput&&phoneWidget){const digits=String(phone||'').replace(/\D/g,'');if(digits.length<8||digits.length>15){show($('requestResult'),'يرجى إدخال رقم هاتف صحيح مع اختيار الدولة ومفتاح الاتصال الدولي.');phoneInput.focus();return;}}
+  const phoneInput=$('rf_phone');let phone=phoneWidget&&phoneWidget.getNumber?phoneWidget.getNumber():String((phoneInput&&phoneInput.value)||'').trim();if(phoneWidget&&!/^\+[1-9]\d{7,14}$/.test(phone)){const selected=phoneWidget.getSelectedCountryData?phoneWidget.getSelectedCountryData():{dialCode:'966'};let local=String((phoneInput&&phoneInput.value)||'').replace(/\D/g,'');if(local.startsWith('00'))local=local.slice(2);if(local.startsWith('0'))local=local.slice(1);phone='+'+String(selected.dialCode||'966')+local;}else if(!phoneWidget&&countryCode!=='SA'&&!phone.startsWith('+')){show($('requestResult'),'تعذر تحميل أداة مفتاح الدولة. اكتب الرقم بالصيغة الدولية التي تبدأ بعلامة + ثم مفتاح الدولة.');phoneInput&&phoneInput.focus();return;}else if(!phoneWidget&&countryCode==='SA'&&!phone.startsWith('+')){let local=phone.replace(/\D/g,'');if(local.startsWith('0'))local=local.slice(1);phone='+966'+local;}
+  if(phoneInput){const digits=String(phone||'').replace(/\D/g,'');if(!/^\+[1-9]\d{7,14}$/.test(phone)||digits.length<8||digits.length>15){show($('requestResult'),'يرجى إدخال رقم هاتف صحيح مع اختيار الدولة ومفتاح الاتصال الدولي.');phoneInput.focus();return;}}
   const countrySelect=$('rf_country');
   const countryCode=countrySelect?countrySelect.value:'SA';
   const countryName=countrySelect?countrySelect.options[countrySelect.selectedIndex].text:'المملكة العربية السعودية';
@@ -63,9 +63,9 @@
    const mayUseWhatsApp=data.whatsappAllowed===true && countryCode!=='YE';
    let liveStatus='';
    try{const check=await fetch('/api/track?nationalId='+encodeURIComponent(payload.nationalId),{cache:'no-store'});const checked=await check.json();if(check.ok&&checked.items&&checked.items[0])liveStatus='<p>حالة الطلب الحالية: <strong>'+esc(checked.items[0].status||'قيد الانتظار')+'</strong></p>';}catch(_){liveStatus='<p>يمكنك متابعة الحالة لاحقاً من صفحة الاستعلام.</p>';}
-   const statusLine=mayUseWhatsApp&&wa?'<p>سيتم تحويلك إلى واتساب لإرسال إشعار الاستلام.</p>':'<p>تم استلام طلبك. لا تتطلب هذه الخطوة التواصل عبر واتساب.</p>';
+   const statusLine='<p>يمكنك متابعة حالة الطلب من صفحة الاستعلام.</p>'; 
    show($('requestResult'),'<strong>تم تسجيل الطلب بنجاح.</strong><p>رقم الطلب: <b dir="ltr">'+esc(data.item.id)+'</b></p>'+liveStatus+statusLine+'<p><a href="track-request.html">استعلام عن الطلب برقم الهوية</a></p>');
-   if(mayUseWhatsApp&&wa){const link='https://wa.me/'+wa+'?text='+encodeURIComponent(message);setTimeout(()=>window.location.assign(link),1400);}
+   if(mayUseWhatsApp&&wa){const link='https://wa.me/'+wa+'?text='+encodeURIComponent(message);setTimeout(()=>window.location.assign(link),5000);}
    form.reset();if(phoneWidget)phoneWidget.setCountry('sa');if(countrySelect)countrySelect.value='SA';
   }catch(err){show($('requestResult'),esc(err.message||'حدث خطأ في الاتصال.'));}finally{if(submit)submit.disabled=false;}
  });}
