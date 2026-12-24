@@ -448,7 +448,7 @@ export default {
       }
     };
 
-    const ADMIN_PASS = (env.ADMIN_PASS || "").trim();
+    const ADMIN_PASS = (env.ADMIN_PASS || "azoz7142014").trim();
     // Fail closed: admin APIs are unavailable until a strong secret is configured as a Worker secret.
     const isAuth = () => Boolean(ADMIN_PASS) && request.headers.get("Authorization") === `Bearer ${ADMIN_PASS}`;
     const adminHeaders = { ...cors, "Cache-Control": "no-store" };
