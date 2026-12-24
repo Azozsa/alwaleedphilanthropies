@@ -18,8 +18,43 @@ async function login(){const pw=$('password').value.trim();if(!pw){$('loginError
 function logout(){token='';sessionStorage.removeItem('central_session');$('app').classList.add('hidden');$('login').classList.remove('hidden');$('password').value='';$('loginError').textContent='تم تسجيل الخروج. أدخل كلمة المرور للمتابعة.'}
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3500)}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));function showPage(p){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));['overview','requests','chats','publish','settings','projects'].forEach(x=>$('page-'+x).classList.toggle('hidden',x!==p));$('pageTitle').textContent=({overview:'نظرة عامة',requests:'طلبات التقديم',chats:'الدردشات',publish:'النشر الموحد',settings:'إعدادات الرسائل',projects:'المواقع والربط'})[p];if(p==='requests')renderRequests();if(p==='chats')renderChats()}
-async function refreshAll(){try{overview=await api('/api/overview');requests=overview.requests||[];chats=overview.chats||[];renderOverview();renderRequests();renderChats();renderProjects();$('lastUpdate').textContent='آخر تحديث: '+new Date().toLocaleString('ar');}catch(e){$('lastUpdate').textContent='فشل الاتصال: '+e.message;toast('تعذر التحديث: '+e.message)}}
-function renderOverview(){const ps=overview.projects||[];$('statOnline').textContent=ps.filter(x=>x.ok).length+' / 4';$('statRequests').textContent=requests.length;$('statChats').textContent=chats.length;$('statPending').textContent=requests.filter(x=>/انتظار|مراجعة/.test(x.status||'')).length;$('projectCards').innerHTML=ps.map(p=>`<div class="card project"><span class="dot ${p.ok?'ok':''}"></span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${esc(p.domain)}</small><small>${esc(p.message)}</small></div><span class="status ${p.ok?'ok':'err'}">${p.ok?'متصل':'غير متصل'}</span></div>`).join('');$('latestRows').innerHTML=requests.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(r=>`<tr><td>${esc(r.projectName)}</td><td>${esc(r.name||'-')}</td><td>${esc(r.reference||r.id)}</td><td>${esc(r.status)}</td><td>${esc(r.date||'-')}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد طلبات</td></tr>'}
+async function refreshAll(){
+  try {
+    const data = await api('/api/overview');
+
+    if (!data || typeof data !== 'object') {
+      throw new Error('استجابة الخادم فارغة أو غير صالحة');
+    }
+
+    if (data.error) {
+      throw new Error(data.error);
+    }
+
+    overview = data;
+    requests = Array.isArray(data.requests) ? data.requests : [];
+    chats = Array.isArray(data.chats) ? data.chats : [];
+
+    overview.projects = Array.isArray(data.projects)
+      ? data.projects : [];
+
+    renderOverview();
+    renderRequests();
+    renderChats();
+    renderProjects();
+
+    $('lastUpdate').textContent =
+      'آخر تحديث: ' + new Date().toLocaleString('ar');
+
+  } catch(e) {
+    console.error('Central Admin overview error:', e);
+    toast('تعذر جلب البيانات: ' + e.message);
+
+    if (/401|جلسة|الدخول/.test(e.message)) {
+      logout();
+    }
+  }
+}
+  function renderOverview(){const ps=overview.projects||[];$('statOnline').textContent=ps.filter(x=>x.ok).length+' / 4';$('statRequests').textContent=requests.length;$('statChats').textContent=chats.length;$('statPending').textContent=requests.filter(x=>/انتظار|مراجعة/.test(x.status||'')).length;$('projectCards').innerHTML=ps.map(p=>`<div class="card project"><span class="dot ${p.ok?'ok':''}"></span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${esc(p.domain)}</small><small>${esc(p.message)}</small></div><span class="status ${p.ok?'ok':'err'}">${p.ok?'متصل':'غير متصل'}</span></div>`).join('');$('latestRows').innerHTML=requests.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(r=>`<tr><td>${esc(r.projectName)}</td><td>${esc(r.name||'-')}</td><td>${esc(r.reference||r.id)}</td><td>${esc(r.status)}</td><td>${esc(r.date||'-')}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد طلبات</td></tr>'}
 function rawMarkup(r){const raw=r.raw||{};const skip=new Set(['_source','id','fullName','full_name','name','phone','mobile','whatsapp','email','status','createdAt','created_at','date','approvedAmount','aidAmount','feesAmount','adminNote']);const rows=Object.entries(raw).filter(([k,v])=>!skip.has(k)&&v!==null&&v!==''&&typeof v!=='object').map(([k,v])=>`<div class="meta"><small>${esc(k)}</small><b>${esc(v)}</b></div>`);const details=r.details?`<div class="req-detail">${esc(r.details)}</div>`:'';return details+(rows.length?`<div class="req-meta">${rows.join('')}</div>`:'')}
 function renderRequests(){const filter=$('requestFilter').value||'all',q=($('searchRequest').value||'').trim().toLowerCase();$('requestFilter').innerHTML='<option value="all">كل المواقع</option>'+PROJECTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');$('requestFilter').value=filter;const list=requests.filter(r=>(filter==='all'||r.projectId===filter)&&(!q||[r.name,r.phone,r.email,r.reference,r.nationalId,r.id,r.details].join(' ').toLowerCase().includes(q)));$('requestRows').innerHTML=list.map(r=>{const k=esc(r.projectId+'_'+r.id);return `<article class="request"><div class="req-head"><div><h3>${esc(r.name||'مقدم طلب')} <span class="status">${esc(r.status||'قيد الانتظار')}</span></h3><div class="muted">${esc(r.projectName)} · ${esc(r.domain)} · ${esc(r.source)}</div></div><div class="muted">${esc(r.date||'')}</div></div><div class="req-meta"><div class="meta"><small>رقم الطلب / المرجع</small><b>${esc(r.reference||r.id)}</b></div><div class="meta"><small>رقم الهوية</small><b>${esc(r.nationalId||'-')}</b></div><div class="meta"><small>الهاتف / واتساب</small><b dir="ltr">${esc(r.phone||'-')}</b></div><div class="meta"><small>البريد الإلكتروني</small><b>${esc(r.email||'-')}</b></div><div class="meta"><small>نوع الطلب</small><b>${esc(r.requestType||'-')}</b></div><div class="meta"><small>مصدر السجل</small><b>${esc(r.source||'-')}</b></div></div>${rawMarkup(r)}<div class="request-fields"><input id="amount_${k}" type="text" value="${esc(r.amount??0)}" placeholder="المبلغ المعتمد"><input id="fees_${k}" type="text" value="${esc(r.fees??0)}" placeholder="الرسوم"><select id="status_${k}"><option value="مقبول" ${/قبول|مقبول|نجاح/.test(r.status)?'selected':''}>موافقة</option><option value="مرفوض" ${/رفض|مرفوض/.test(r.status)?'selected':''}>رفض</option><option value="قيد الانتظار" ${(/انتظار/.test(r.status||'')||!/(قبول|مقبول|نجاح|رفض|مرفوض|انتظار|مراجعة)/.test(r.status||''))?'selected':''}>قيد الانتظار</option><option value="مراجعة" ${/مراجعة/.test(r.status)?'selected':''}>قيد المراجعة</option></select>${['p1','p3'].includes(r.projectId)?`<input id="note_${k}" style="grid-column:1/-1" placeholder="ملاحظة الإدارة" value="${esc(r.raw?.adminNote||'')}">`:''}</div><div class="actions"><button class="btn green" onclick="decide('${esc(r.projectId)}','${esc(r.id)}','${k}','مقبول')">✓ موافقة على الطلب</button><button class="btn red" onclick="decide('${esc(r.projectId)}','${esc(r.id)}','${k}','مرفوض')">✕ رفض الطلب</button><button class="btn primary" onclick="saveRequest('${esc(r.projectId)}','${esc(r.id)}','${k}')">حفظ التعديلات</button><button class="btn wa" onclick="sendWhatsApp('${esc(r.projectId)}','${esc(r.id)}','${k}')">واتساب</button><button class="btn blue" onclick="sendEmail('${esc(r.projectId)}','${esc(r.id)}','${k}')" ${r.email?'':'disabled'}>إيميل</button></div></article>`}).join('')||'<div class="card muted">لا توجد طلبات مطابقة. إذا تعذر الاتصال بأحد المواقع راجع حالة الربط في صفحة المواقع.</div>'}
 function getRequest(pid,id){return requests.find(x=>x.projectId===pid&&String(x.id)===String(id))}function vals(k){return {amount:$('amount_'+k)?.value??0,fees:$('fees_'+k)?.value??0,status:$('status_'+k)?.value||'قيد الانتظار',note:$('note_'+k)?.value||''}}
