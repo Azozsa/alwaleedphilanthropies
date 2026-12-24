@@ -40,19 +40,21 @@
  if(form){loadConfig().then(ok=>{if(ok)renderFields();});form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
   const host=$('requestFields'), customFields={};host.querySelectorAll('input,select,textarea').forEach(el=>{customFields[el.name]=el.value.trim();});
+  const countrySelect=$('rf_country');
+  const countryCode=countrySelect?String(countrySelect.value||'SA').toUpperCase():'SA';
+  const countryName=countrySelect?countrySelect.options[countrySelect.selectedIndex]?.text||'المملكة العربية السعودية':'المملكة العربية السعودية';
   const phoneInput=$('rf_phone');let phone=phoneWidget&&phoneWidget.getNumber?phoneWidget.getNumber():String((phoneInput&&phoneInput.value)||'').trim();if(phoneWidget&&!/^\+[1-9]\d{7,14}$/.test(phone)){const selected=phoneWidget.getSelectedCountryData?phoneWidget.getSelectedCountryData():{dialCode:'966'};let local=String((phoneInput&&phoneInput.value)||'').replace(/\D/g,'');if(local.startsWith('00'))local=local.slice(2);if(local.startsWith('0'))local=local.slice(1);phone='+'+String(selected.dialCode||'966')+local;}else if(!phoneWidget&&countryCode!=='SA'&&!phone.startsWith('+')){show($('requestResult'),'تعذر تحميل أداة مفتاح الدولة. اكتب الرقم بالصيغة الدولية التي تبدأ بعلامة + ثم مفتاح الدولة.');phoneInput&&phoneInput.focus();return;}else if(!phoneWidget&&countryCode==='SA'&&!phone.startsWith('+')){let local=phone.replace(/\D/g,'');if(local.startsWith('0'))local=local.slice(1);phone='+966'+local;}
   if(phoneInput){const digits=String(phone||'').replace(/\D/g,'');if(!/^\+[1-9]\d{7,14}$/.test(phone)||digits.length<8||digits.length>15){show($('requestResult'),'يرجى إدخال رقم هاتف صحيح مع اختيار الدولة ومفتاح الاتصال الدولي.');phoneInput.focus();return;}}
-  const countrySelect=$('rf_country');
-  const countryCode=countrySelect?countrySelect.value:'SA';
-  const countryName=countrySelect?countrySelect.options[countrySelect.selectedIndex].text:'المملكة العربية السعودية';
   if(countrySelect)customFields.country=countryName;
   const payload={...customFields,customFields,phone,country:countryName,countryCode};
-  const requiredCore=['fullName','nationalId','phone','requestType','country','city','details'];
-  if(requiredCore.some(k=>!String(payload[k]||'').trim())){show($('requestResult'),'يرجى التأكد من تعبئة الحقول الأساسية المطلوبة من الإدارة.');return;}
+  const configured=(Array.isArray(settings.applicationFields)&&settings.applicationFields.length?settings.applicationFields:DEFAULT_FIELDS).filter(f=>f.enabled!==false);
+  const missing=configured.filter(f=>f.required && !String(payload[f.key]??'').trim());
+  if(!payload.fullName?.trim()||!payload.nationalId?.trim()||missing.length){show($('requestResult'),'يرجى تعبئة جميع الحقول المطلوبة والمفعّلة في النموذج.');const first=missing[0];if(first){const el=$('rf_'+first.key);el?.focus();}return;}
+  if(!payload.phone?.trim()){show($('requestResult'),'يرجى إدخال رقم هاتف صحيح.');phoneInput?.focus();return;}
   const submit=form.querySelector('[type="submit"]');if(submit)submit.disabled=true;
   try{
    const res=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});const data=await res.json().catch(()=>({}));
-   if(!res.ok)throw new Error(data.error==='duplicate'?'يوجد طلب سابق مسجل بهذه البيانات.':'تعذر إرسال الطلب حالياً. يرجى المحاولة لاحقاً.');
+   if(!res.ok){const errors={duplicate:'يوجد طلب سابق مسجل بهذه البيانات.',invalid_input:'راجع الحقول المطلوبة وتأكد من صحة رقم الهاتف والدولة.',rate_limited:'محاولات كثيرة. يرجى الانتظار ثم المحاولة مجدداً.',storage_unavailable:'خدمة الطلبات غير متاحة مؤقتاً.'};throw new Error(errors[data.error]||'تعذر إرسال الطلب حالياً. يرجى المحاولة لاحقاً.');}
    if(data.duplicate){show($('requestResult'),'يوجد طلب سابق مسجل برقم الهوية هذا. انتقل إلى صفحة الاستعلام وأدخل رقم الهوية لمعرفة الحالة.');return;}
    if(!data.success||!data.item||!data.item.id)throw new Error('لم يتم تأكيد استلام الطلب من الخادم.');
    const values={...payload,requestId:data.item.id};let message=String(settings.whatsappMessageAr||'السلام عليكم، وصل طلب جديد. رقم الطلب: {requestId}');

@@ -562,23 +562,40 @@ export default {
       const settingsForAccess = { ...defaultSettings, ...(savedAccessSettings && typeof savedAccessSettings === "object" ? savedAccessSettings : {}) };
       const fields = Array.isArray(settingsForAccess.applicationFields) ? settingsForAccess.applicationFields : defaultSettings.applicationFields;
       const enabledFields = fields.filter(f => f && f.enabled !== false);
-      const missingDynamic = enabledFields.some(f => f.required && (!String((body.customFields && body.customFields[f.key]) ?? body[f.key] ?? "").trim()));
-      const required = ["fullName", "nationalId", "phone", "requestType", "country", "city", "details"];
-      if (missingDynamic || required.some(k => typeof body[k] !== "string" || !body[k].trim()) ||
-          body.fullName.length > 120 || body.nationalId.length > 30 || body.phone.length > 40 ||
-          !/^[A-Z]{2}$/.test(String(body.countryCode || "")) || (String(body.phone).replace(/\D/g, "").length < 8 || String(body.phone).replace(/\D/g, "").length > 15) ||
-          body.details.length > 3000 || body.email && (typeof body.email !== "string" || body.email.length > 254) ||
+      const submitted = body.customFields && typeof body.customFields === "object" ? body.customFields : body;
+      const missingDynamic = enabledFields.some(f => f.required && !String(submitted[f.key] ?? body[f.key] ?? "").trim());
+      // Identity and name remain mandatory because duplicate prevention and the
+      // identity-only status lookup depend on them. Other required fields follow
+      // the exact enabled/required schema configured by the administrator.
+      const fullName = String(body.fullName ?? submitted.fullName ?? "").trim();
+      const nationalId = String(body.nationalId ?? submitted.nationalId ?? "").replace(/\s+/g, "");
+      const phone = String(body.phone ?? submitted.phone ?? "").trim();
+      const countryCode = String(body.countryCode || "SA").toUpperCase();
+      const country = String(body.country || submitted.country || "").trim();
+      const details = String(body.details ?? submitted.details ?? "").trim();
+      const email = String(body.email ?? submitted.email ?? "").trim();
+      const phoneDigits = phone.replace(/\D/g, "");
+      if (missingDynamic || !fullName || !nationalId || fullName.length > 120 || nationalId.length > 30 ||
+          phone.length > 40 || !/^\+[1-9]\d{7,14}$/.test(phone) || phoneDigits.length < 8 || phoneDigits.length > 15 ||
+          !/^[A-Z]{2}$/.test(countryCode) || country.length > 100 || details.length > 3000 ||
+          (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) ||
           (body.customFields && JSON.stringify(body.customFields).length > 12000)) {
         return Response.json({ error: "invalid_input" }, { status: 400, headers: { ...cors, "Cache-Control": "no-store" } });
       }
       const apps = await getKV("applications", []);
-      const normalizedNationalId = body.nationalId.replace(/\s+/g, "");
+      const normalizedNationalId = nationalId;
       const existing = apps.find(a => String(a.nationalId || "").replace(/\s+/g, "") === normalizedNationalId);
       if (existing) return Response.json({ duplicate: true, item: { id: existing.id }, isYemen: isYemenIP }, { headers: { ...cors, "Cache-Control": "no-store" } });
       const reqId = "REQ-" + Date.now().toString().slice(-6);
       const newApp = {
         id: reqId,
         ...body,
+        fullName,
+        phone,
+        email,
+        country,
+        countryCode,
+        details,
         nationalId: normalizedNationalId,
         status: "قيد الانتظار",
         approvedAmount: "0",
@@ -593,7 +610,7 @@ export default {
       chats[reqId].push({
         id: "sys_" + Date.now(),
         sender: "admin",
-        text: `أهلاً بك ${body.fullName || ""}، تم استلام طلبك رقم (${reqId}) بنجاح. يمكنك متابعة حالته والتواصل معنا هنا.`,
+        text: `أهلاً بك ${fullName}، تم استلام طلبك رقم (${reqId}) بنجاح. يمكنك متابعة حالته من صفحة الاستعلام.`,
         time: new Date().toISOString()
       });
       await setKV("chats", chats);
