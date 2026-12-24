@@ -126,3 +126,13 @@
 /* V8 image-based hero replaces the heavy autoplay video while preserving the cover composition. */
 .ap-hero-gallery{position:absolute;inset:0;overflow:hidden;background:#102019;z-index:0}.ap-hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity 1.1s ease;will-change:opacity}.ap-hero-slide.is-active{opacity:1}.Cover_fullHeight__nISDT .Cover_bg__pz2ug{z-index:1!important}.Cover_fullHeight__nISDT .Cover_cover___8QYZ>.Cover_content__8k644{z-index:4!important}
 @media(prefers-reduced-motion:reduce){.ap-hero-slide{transition:none}}
+
+/* Keep the original Saudi report feature visible and prevent it from covering hero actions on small screens. */
+@media (max-width:800px){
+  .Cover_latestCampaign__OpYed{position:relative!important;top:auto!important;inset-inline:auto!important;transform:none!important;width:min(92%,560px)!important;margin:2rem auto 0!important;z-index:30!important;}
+  .Cover_latestCampaign__OpYed .Cover_latestCampaignContainer__cvyZ4{position:relative;z-index:30;}
+  .Cover_latestCampaign__OpYed .Cover_lcLabel__N9Q3s{mix-blend-mode:normal!important;position:relative;z-index:2;}
+  .Cover_latestCampaign__OpYed .Cover_lcInfo__BOHuJ{position:relative;z-index:2;}
+  .Cover_cover___8QYZ{overflow:visible!important;}
+  .Cover_fullHeight__nISDT .Cover_cover___8QYZ{overflow:visible!important;}
+}

@@ -159,6 +159,21 @@ export default {
       return [];
     };
 
+    const getManagedSections = async () => {
+      const defaults = [
+        { key: "news", titleAr: "آخر الأخبار", titleEn: "Latest News", enabled: true, order: 1 },
+        { key: "future-leaders", titleAr: "قادة الغد", titleEn: "Future Leaders", enabled: true, order: 2 },
+        { key: "recent-work", titleAr: "أعمالنا الأخيرة", titleEn: "Our Recent Work", enabled: true, order: 3 },
+        { key: "projects", titleAr: "المشاريع", titleEn: "Projects", enabled: true, order: 4 },
+        { key: "campaigns", titleAr: "الحملات", titleEn: "Campaigns", enabled: true, order: 5 }
+      ];
+      const saved = await getKV("managed_sections", []);
+      const list = Array.isArray(saved) ? saved : [];
+      const merged = [...list];
+      for (const d of defaults) if (!merged.some(x => x && x.key === d.key)) merged.push(d);
+      return merged.sort((a,b) => (a.order || 0) - (b.order || 0));
+    };
+
     const appendBroadcast = async (item) => {
       const list = await getKV("broadcasts", []);
       list.unshift({
@@ -450,7 +465,18 @@ export default {
       const posts = (await getAllPosts()).filter(p => (p.status || "published") === "published" && (!p.publishAt || Date.parse(p.publishAt) <= Date.now()));
       const base = `https://${url.host}`;
       let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
-      const staticPages = [["/ar", "1.0", "/en"], ["/en", "0.9", "/ar"], ["/ar/who-we-are", "0.7", "/en/who-we-are"], ["/en/who-we-are", "0.7", "/ar/who-we-are"], ["/ar/projects", "0.8", "/en/projects"], ["/en/projects", "0.8", "/ar/projects"], ["/ar/campaigns", "0.8", "/en/campaigns"], ["/ar/quality-policy", "0.6", "/en/quality-policy"], ["/ar/annual-achievements", "0.7", "/en/annual-achievements"], ["/ar/what-we-do", "0.7", "/en/what-we-do"], ["/ar/how-we-think", "0.6", "/en/how-we-think"], ["/ar/areas-of-impact", "0.7", "/en/areas-of-impact"], ["/ar/news", "0.8", "/en/news"], ["/en/campaigns", "0.8", "/ar/campaigns"]];
+      const staticPages = [
+        ["/ar", "1.0", "/en"], ["/en", "0.9", "/ar"],
+        ["/ar/who-we-are", "0.7", "/en/who-we-are"], ["/en/who-we-are", "0.7", "/ar/who-we-are"],
+        ["/ar/projects", "0.8", "/en/projects"], ["/en/projects", "0.8", "/ar/projects"],
+        ["/ar/campaigns", "0.8", "/en/campaigns"], ["/en/campaigns", "0.8", "/ar/campaigns"],
+        ["/ar/quality-policy", "0.6", "/en/quality-policy"], ["/en/quality-policy", "0.6", "/ar/quality-policy"],
+        ["/ar/annual-achievements", "0.7", "/en/annual-achievements"], ["/en/annual-achievements", "0.7", "/ar/annual-achievements"],
+        ["/ar/what-we-do", "0.7", "/en/what-we-do"], ["/en/what-we-do", "0.7", "/ar/what-we-do"],
+        ["/ar/how-we-think", "0.6", "/en/how-we-think"], ["/en/how-we-think", "0.6", "/ar/how-we-think"],
+        ["/ar/areas-of-impact", "0.7", "/en/areas-of-impact"], ["/en/areas-of-impact", "0.7", "/ar/areas-of-impact"],
+        ["/ar/news", "0.8", "/en/news"], ["/en/news", "0.8", "/ar/news"]
+      ];
       for (const [path, priority, alternate] of staticPages) {
         const arPath = path.startsWith("/ar") ? path : alternate;
         const enPath = path.startsWith("/en") ? path : alternate;
@@ -501,11 +527,7 @@ export default {
       const allPosts = await getAllPosts();
       const now = Date.now();
       const posts = allPosts.filter(p => (p.status || "published") === "published" && (!p.publishAt || Date.parse(p.publishAt) <= now));
-      const sections = await getKV("managed_sections", [
-        { key: "news", titleAr: "آخر الأخبار", titleEn: "Latest News", enabled: true, order: 1 },
-        { key: "future-leaders", titleAr: "قادة الغد", titleEn: "Future Leaders", enabled: true, order: 2 },
-        { key: "recent-work", titleAr: "أعمالنا الأخيرة", titleEn: "Our Recent Work", enabled: true, order: 3 }
-      ]);
+      const sections = await getManagedSections();
       const broadcasts = await getKV("broadcasts", []);
       const updatedAt =
         (settings && settings.updatedAt) ||
@@ -677,11 +699,7 @@ export default {
         return Response.json({
           applications: await getKV("applications", []),
           posts: await getAllPosts(),
-          sections: await getKV("managed_sections", [
-            { key: "news", titleAr: "آخر الأخبار", titleEn: "Latest News", enabled: true, order: 1 },
-            { key: "future-leaders", titleAr: "قادة الغد", titleEn: "Future Leaders", enabled: true, order: 2 },
-            { key: "recent-work", titleAr: "أعمالنا الأخيرة", titleEn: "Our Recent Work", enabled: true, order: 3 }
-          ]),
+          sections: await getManagedSections(),
           chats: await getKV("chats", {}),
           chatMeta: await getKV("chat_meta", {}),
           settings: await getKV("settings", {}),
@@ -691,11 +709,7 @@ export default {
 
       if (rawPath === "/api/admin/sections" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
-        const current = await getKV("managed_sections", [
-          { key: "news", titleAr: "آخر الأخبار", titleEn: "Latest News", enabled: true, order: 1 },
-          { key: "future-leaders", titleAr: "قادة الغد", titleEn: "Future Leaders", enabled: true, order: 2 },
-          { key: "recent-work", titleAr: "أعمالنا الأخيرة", titleEn: "Our Recent Work", enabled: true, order: 3 }
-        ]);
+        const current = await getManagedSections();
         const key = String(body.key || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").slice(0, 48);
         if (!key || !String(body.titleAr || "").trim() || !String(body.titleEn || "").trim()) {
           return Response.json({ error: "section_fields_required" }, { status: 400, headers: adminHeaders });
@@ -927,6 +941,23 @@ export default {
       rawPath === "/post.html" ||
       rawPath === "/posts.json" ||
       rawPath.startsWith("/assets/");
+
+    // Dynamic public collections: the homepage project/campaign links resolve here.
+    // Content is read from the existing ALWALEED_PORTAL_KV posts store.
+    if (["/ar/projects", "/en/projects", "/ar/campaigns", "/en/campaigns"].includes(rawPath)) {
+      const lang = rawPath.startsWith("/en/") ? "en" : "ar";
+      const kind = rawPath.endsWith("/projects") ? "projects" : "campaigns";
+      const title = kind === "projects" ? (lang === "ar" ? "المشاريع" : "Projects") : (lang === "ar" ? "الحملات" : "Campaigns");
+      const intro = kind === "projects" ? (lang === "ar" ? "استكشف مشاريع المؤسسة وأعمالها المنشورة." : "Explore the organization’s published projects and work.") : (lang === "ar" ? "اكتشف حملات المؤسسة ومبادراتها المنشورة." : "Discover the organization’s published campaigns and initiatives.");
+      const all = await getAllPosts();
+      const now = Date.now();
+      const published = all.filter(p => (p.status || "published") === "published" && (!p.publishAt || Date.parse(p.publishAt) <= now));
+      const items = published.filter(p => String(p.sectionKey || "").toLowerCase() === kind || (Array.isArray(p.categories) && p.categories.some(c => String(c).toLowerCase() === kind)));
+      const esc = v => String(v || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const cards = items.map(p => `<a class="ap-collection-card" href="${esc(p.path || `/${p.slug}.html`)}">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async">` : ""}<div><h2>${esc(lang === "ar" ? (p.titleAr || p.titleEn) : (p.titleEn || p.titleAr))}</h2><p>${esc(lang === "ar" ? (p.descAr || p.contentAr) : (p.descEn || p.contentEn))}</p><span>${lang === "ar" ? "اقرأ المزيد" : "Read more"} ←</span></div></a>`).join("");
+      const html = `<!doctype html><html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#006b45"><meta name="description" content="${esc(intro)}"><meta name="robots" content="index,follow"><link rel="icon" href="/assets/media/favicon.svg"><link rel="stylesheet" href="/css/local-requests.css"><link rel="stylesheet" href="/css/local-performance.css"><title>${esc(title)} | Alwaleed Philanthropies</title><style>.ap-collection{width:min(1180px,92vw);margin:4rem auto}.ap-collection h1{font-size:clamp(2rem,5vw,3.5rem);margin:0 0 1rem}.ap-collection-intro{font-size:1.1rem;line-height:1.9;margin-bottom:2rem}.ap-collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}.ap-collection-card{display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;color:#17372b;text-decoration:none;box-shadow:0 8px 30px #10251a12}.ap-collection-card img{width:100%;height:clamp(180px,28vw,320px);object-fit:cover}.ap-collection-card>div{padding:1.3rem}.ap-collection-card h2{font-size:1.35rem;line-height:1.5}.ap-collection-card p{line-height:1.8}.ap-collection-card span{color:#00875a;font-weight:700}@media(max-width:650px){.ap-collection-grid{grid-template-columns:1fr}.ap-collection{margin:2rem auto}}</style></head><body><header class="ap-top"><a href="/${lang}" aria-label="${lang === "ar" ? "الرئيسية" : "Home"}"><img src="/assets/media/logo-green.svg" alt="Alwaleed Philanthropies"></a><nav class="ap-actions"><a class="ap-back" href="/${lang}/projects">${lang === "ar" ? "المشاريع" : "Projects"}</a><a class="ap-back" href="/${lang}/campaigns">${lang === "ar" ? "الحملات" : "Campaigns"}</a><a class="ap-back" href="/${lang === "ar" ? "en" : "ar"}/${kind}" hreflang="${lang === "ar" ? "en" : "ar"}">${lang === "ar" ? "English" : "العربية"}</a></nav></header><main class="ap-collection"><p class="ap-kicker">Alwaleed Philanthropies</p><h1>${esc(title)}</h1><p class="ap-collection-intro">${esc(intro)}</p><div class="ap-collection-grid">${cards || `<p class="ap-notice">${lang === "ar" ? "سيظهر المحتوى هنا عند نشر عناصر في قسم " + title + " من لوحة الإدارة." : "Published items will appear here when content is assigned to this section in the administration panel."}</p>`}</div></main></body></html>`;
+      return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=120" } });
+    }
 
     if (!isStaticAssetPath) {
       const posts = await getAllPosts();
