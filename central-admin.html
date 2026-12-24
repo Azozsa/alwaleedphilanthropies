@@ -1,5 +1,206 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>الإدارة المركزية</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>
 :root{--navy:#102b3d;--teal:#087f73;--green:#10b981;--bg:#f3f6f8;--line:#e4ebef;--muted:#718096;--red:#d64545}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Cairo,Arial,sans-serif;color:#172b3a}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#0c2638,#087f73)}.login{width:min(420px,100%);background:white;border-radius:22px;padding:30px;box-shadow:0 25px 70px #001b2a55}.login h1{margin:0 0 6px;font-size:23px}.login p{color:var(--muted);font-size:13px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:800;color:#526475}.field input,.field textarea,.field select,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;outline:none}.field textarea{min-height:100px;resize:vertical}.btn{border-radius:10px;padding:10px 15px;font-weight:800;font-size:13px;background:#e9f1f3;color:#173447}.btn.primary{background:var(--teal);color:white}.btn.green{background:#dcf8ec;color:#087a50}.btn.red{background:#ffeded;color:#b42332}.btn.wa{background:#d9f8e5;color:#087443}.btn.blue{background:#e5efff;color:#2459a6}.btn.dark{background:var(--navy);color:white}.btn:disabled{opacity:.5;cursor:not-allowed}.error{color:#bd3030;font-size:12px;min-height:20px}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:var(--navy);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh}.brand{padding:5px 10px 22px;border-bottom:1px solid #ffffff22}.brand strong{display:block;font-size:18px}.brand small{color:#b7d0d9}.nav{display:grid;gap:7px;margin-top:20px}.nav button{background:transparent;color:#d9e8ed;text-align:right;padding:12px;border-radius:10px;font-weight:700}.nav button.active,.nav button:hover{background:#ffffff18;color:#fff}.side-foot{position:absolute;bottom:18px;right:16px;left:16px;color:#a9c3ce;font-size:11px}.main{min-width:0}.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}.top h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:12px}.content{padding:22px;max-width:1500px;margin:auto}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.stat,.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}.stat span{color:var(--muted);font-size:12px}.stat b{display:block;font-size:25px;margin-top:3px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}.project{display:flex;gap:10px;align-items:flex-start}.dot{width:10px;height:10px;border-radius:50%;background:#d4a13c;margin-top:7px;flex:none}.dot.ok{background:#16a36b}.project b{display:block}.project small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.status{font-size:11px;padding:3px 8px;border-radius:20px;background:#fff1db;color:#98610b;white-space:nowrap}.status.ok{background:#e0f8ec;color:#087a50}.status.err{background:#ffeded;color:#b42332}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar>*{max-width:260px}.request{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}.req-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}.req-head h3{font-size:16px;margin:0}.req-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.meta{background:#f7fafb;padding:9px;border-radius:9px;min-width:0}.meta small{display:block;color:var(--muted);font-size:10px}.meta b{font-size:12px;overflow-wrap:anywhere}.req-detail{white-space:pre-wrap;font-size:12px;line-height:1.8;background:#fbfcfd;border:1px solid #edf1f3;border-radius:9px;padding:10px;margin:10px 0}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.actions .btn{padding:8px 11px}.request-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.request-fields input,.request-fields select{border:1px solid var(--line);border-radius:9px;padding:9px;width:100%}.section-title{margin:20px 0 10px;font-size:16px}.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.table th{color:var(--muted);font-size:11px}.chat-layout{display:grid;grid-template-columns:300px 1fr;gap:12px}.chat-list{max-height:70vh;overflow:auto}.chat-item{padding:11px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}.chat-item.active{background:#e9f6f3}.chat-item small{display:block;color:var(--muted)}.messages{height:48vh;overflow:auto;background:#f7fafb;border-radius:10px;padding:12px}.bubble{max-width:85%;padding:10px;border-radius:12px;margin:8px 0;font-size:12px;white-space:pre-wrap}.bubble.admin{background:#dff4e9;margin-right:auto}.bubble.user{background:white;border:1px solid var(--line);margin-left:auto}.send{display:flex;gap:8px;margin-top:10px}.send input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px}.note{background:#fff8e8;border:1px solid #f0dfb7;color:#76551b;padding:12px;border-radius:10px;font-size:12px;line-height:1.8}.toast{position:fixed;bottom:20px;left:20px;background:#122f42;color:white;padding:12px 16px;border-radius:10px;z-index:20;box-shadow:0 8px 30px #0003;font-size:12px;max-width:90vw}.targets{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.targets label{background:#f7fafb;border:1px solid var(--line);padding:10px;border-radius:9px;font-size:12px}@media(max-width:900px){.shell{grid-template-columns:1fr}.side{height:auto;position:relative;padding:12px}.brand{padding-bottom:10px}.nav{display:flex;overflow:auto;margin-top:10px}.nav button{white-space:nowrap}.side-foot{display:none}.top{position:relative}.stats{grid-template-columns:repeat(2,1fr)}.content{padding:13px}.grid{grid-template-columns:1fr}.chat-layout{grid-template-columns:1fr}.chat-list{max-height:220px}.req-meta{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.request-fields{grid-template-columns:1fr 1fr}.top{padding:12px}.top h2{font-size:15px}.req-meta{grid-template-columns:1fr 1fr}}
+
+/* ===== Central Admin Professional UI ===== */
+:root{
+  --navy:#10283f;
+  --teal:#087f73;
+  --green:#10b981;
+  --bg:#f3f6fa;
+  --line:#e5ebf1;
+  --muted:#718096;
+  --shadow:0 5px 22px rgba(20,45,65,.055);
+}
+
+body{
+  background:#f3f6fa;
+  color:#182e40;
+  font-family:Cairo,Tajawal,Arial,sans-serif;
+}
+
+.shell{
+  grid-template-columns:260px minmax(0,1fr);
+  gap:0;
+}
+
+.side{
+  background:linear-gradient(180deg,#10283f,#173d50);
+  box-shadow:3px 0 20px #10283f12;
+  z-index:10;
+  padding:24px 17px;
+}
+
+.brand strong{font-size:19px;font-weight:900}
+.brand small{font-size:11px;color:#b8d5df}
+
+.nav{gap:9px}
+.nav button{
+  border:1px solid transparent;
+  transition:.2s;
+  padding:13px 14px;
+  border-radius:12px;
+}
+.nav button.active{
+  background:linear-gradient(110deg,#087f73,#10a58d);
+  box-shadow:0 5px 14px #0002;
+}
+.nav button:hover:not(.active){
+  background:#ffffff12;
+  border-color:#ffffff16;
+}
+
+.top{
+  padding:16px 27px;
+  box-shadow:0 3px 14px #10283f08;
+  border-bottom:1px solid var(--line);
+}
+
+.top h2{font-size:20px;font-weight:900}
+.content{
+  max-width:1600px;
+  padding:26px;
+}
+
+.stat,.card,.request{
+  border:1px solid #e7edf2;
+  border-radius:17px;
+  box-shadow:var(--shadow);
+  transition:transform .2s,box-shadow .2s;
+}
+.stat:hover,.card:hover{
+  box-shadow:0 8px 25px #10283f10;
+}
+
+.stat{
+  padding:21px;
+  position:relative;
+  overflow:hidden;
+}
+.stat span{font-weight:700}
+.stat b{
+  font-size:30px;
+  color:#087f73;
+  font-weight:900;
+}
+
+.section-title{
+  font-size:18px;
+  font-weight:900;
+  margin:27px 0 13px;
+}
+
+.request{
+  padding:19px;
+  margin:15px 0;
+}
+.req-head h3{font-weight:900}
+.meta{
+  border:1px solid #edf1f5;
+  background:#f8fafc;
+  padding:12px;
+}
+.meta small{font-size:11px}
+.meta b{font-size:13px}
+
+.btn{
+  transition:.2s;
+  border-radius:11px;
+}
+.btn:hover:not(:disabled){
+  transform:translateY(-2px);
+  filter:brightness(.97);
+}
+.btn.primary{
+  background:linear-gradient(110deg,#087f73,#10a58d);
+}
+.btn.green{background:#e0f8ec}
+.btn.red{background:#fff0f0}
+
+.status{
+  font-weight:800;
+  padding:5px 10px;
+}
+.table th{
+  background:#f6f9fb;
+  font-weight:800;
+}
+.table td{padding:13px 10px}
+
+.field input:focus,
+.field textarea:focus,
+.toolbar input:focus,
+.toolbar select:focus,
+.request-fields input:focus,
+.request-fields select:focus{
+  border-color:#10a58d;
+  box-shadow:0 0 0 3px #10b98118;
+}
+
+input,textarea,select{min-width:0}
+a{color:#087f73;text-decoration:none;font-weight:700}
+
+/* تحسين شاشة تسجيل الدخول */
+.login{
+  border-radius:24px;
+  box-shadow:0 25px 80px #001b2a55;
+  padding:35px;
+}
+.login h1{font-weight:900}
+
+/* Tablet */
+@media(max-width:1000px){
+  .shell{grid-template-columns:1fr}
+  .side{
+    position:relative;
+    top:auto;
+    height:auto;
+    padding:15px;
+  }
+  .brand{padding:5px 8px 12px}
+  .nav{
+    display:flex;
+    overflow-x:auto;
+    padding:5px 0;
+    scrollbar-width:thin;
+  }
+  .nav button{flex:none;white-space:nowrap}
+  .side-foot{display:none}
+  .top{position:sticky;top:0;z-index:8}
+}
+
+/* Mobile */
+@media(max-width:600px){
+  .content{padding:12px}
+  .top{padding:12px;gap:7px}
+  .top h2{font-size:15px}
+  .top .btn{padding:8px;font-size:11px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat{padding:13px}
+  .stat b{font-size:23px}
+  .stat span{font-size:11px}
+  .grid{grid-template-columns:1fr}
+  .req-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .request-fields{grid-template-columns:1fr 1fr}
+  .request{padding:12px}
+  .actions{display:grid;grid-template-columns:1fr 1fr}
+  .actions .btn{font-size:11px;padding:10px 5px}
+  .toolbar>*{max-width:100%;width:100%}
+  .chat-layout{grid-template-columns:1fr}
+  .messages{height:42vh}
+  .card{padding:12px}
+  .table{font-size:11px}
+  .table th,.table td{padding:9px 7px}
+  .login{padding:25px 20px}
+}
+
+/* Small phones */
+@media(max-width:360px){
+  .stats{grid-template-columns:1fr 1fr}
+  .req-meta{grid-template-columns:1fr}
+  .request-fields{grid-template-columns:1fr}
+  .actions{grid-template-columns:1fr}
+}
+
 </style></head><body>
 <div id="login" class="login-wrap"><div class="login"><div style="font-size:35px">🛡️</div><h1>الإدارة المركزية</h1><p>لوحة موحدة لإدارة المواقع الأربعة</p><div class="field"><label>كلمة المرور الموحدة</label><input id="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة مرور الإدارة"></div><button class="btn primary" style="width:100%" onclick="login()">دخول آمن</button><div id="loginError" class="error"></div><p style="font-size:11px">جلسة الدخول تنتهي تلقائياً بعد 8 ساعات.</p></div></div>
 <div id="app" class="shell hidden"><aside class="side"><div class="brand"><strong>سجل الإدارة المركزية</strong><small>إدارة المواقع الأربعة من مكان واحد</small></div><div class="nav"><button class="active" data-page="overview">◫ نظرة عامة</button><button data-page="requests">▤ طلبات التقديم</button><button data-page="chats">▣ الدردشات</button><button data-page="publish">✚ النشر الموحد</button><button data-page="settings">⚙ إعدادات الرسائل</button><button data-page="projects">◎ المواقع والربط</button></div><div class="side-foot">إصدار الإدارة المركزية · لا يغيّر واجهات المواقع الأصلية</div></aside><div class="main"><header class="top"><div><h2 id="pageTitle">نظرة عامة</h2><div id="lastUpdate" class="muted">لم يتم التحديث بعد</div></div><div style="display:flex;gap:7px"><button class="btn" onclick="refreshAll()">↻ تحديث</button><button class="btn red" onclick="logout()">خروج</button></div></header><main class="content">
@@ -13,6 +214,42 @@
 <script>
 const API_BASE='https://api.alwaleedphilanthropies.sned-m.org';let token='',overview=null,requests=[],chats=[],activeChat=null,settings={};const $=id=>document.getElementById(id);const PROJECTS=[{id:'p1',name:'الموقع الأول',domain:'alwaleed.alwalaedphilanthropie.org',url:'https://alwaleed.alwalaedphilanthropie.org'},{id:'p2',name:'الموقع الثاني',domain:'alwaleedphilanthropies.sned-m.org',url:'https://alwaleedphilanthropies.sned-m.org'},{id:'p3',name:'الموقع الثالث',domain:'alwalaedphilanthropie.org',url:'https://alwalaedphilanthropie.org'},{id:'p4',name:'الموقع الرابع',domain:'waleedphalinthropies.com',url:'https://waleedphalinthropies.com'}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  
+// توقيت موحد لجميع التواريخ: اليمن
+const YEMEN_TIME_ZONE = 'Asia/Aden';
+
+function formatDateTime(value, includeSeconds = false) {
+  if (!value) return '-';
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+
+  return new Intl.DateTimeFormat('ar-YE', {
+    timeZone: YEMEN_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    ...(includeSeconds ? { second: '2-digit' } : {}),
+    hour12: true
+  }).format(date);
+}
+
+function formatDate(value) {
+  if (!value) return '-';
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+
+  return new Intl.DateTimeFormat('ar-YE', {
+    timeZone: YEMEN_TIME_ZONE,
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }).format(date);
+}
+
 async function api(path,opts={}){let r;try{r=await fetch(API_BASE+path,{...opts,cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})}})}catch(e){throw Error('تعذر الاتصال بخادم الإدارة. تحقق من رابط Worker وCORS والإنترنت. '+(e.message||''))}let d={};try{d=await r.json()}catch{}if(r.status===401&&path!=='/api/login'){token='';sessionStorage.removeItem('central_session');$('app').classList.add('hidden');$('login').classList.remove('hidden');$('loginError').textContent='انتهت الجلسة؛ أدخل كلمة المرور مجدداً.';throw Error('انتهت الجلسة؛ سجّل الدخول مجدداً')}if(!r.ok)throw Error(d.error||('HTTP '+r.status));return d}
 async function login(){const pw=$('password').value.trim();if(!pw){$('loginError').textContent='أدخل كلمة المرور أولاً';return}token='';sessionStorage.removeItem('central_session');$('loginError').textContent='جارٍ التحقق...';try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({password:pw})});if(!d.token)throw Error('لم يرجع الخادم رمز جلسة صالحاً');token=d.token;sessionStorage.setItem('central_session',token);$('login').classList.add('hidden');$('app').classList.remove('hidden');await refreshAll();await loadSettings()}catch(e){$('loginError').textContent=e.message}}
 function logout(){token='';sessionStorage.removeItem('central_session');$('app').classList.add('hidden');$('login').classList.remove('hidden');$('password').value='';$('loginError').textContent='تم تسجيل الخروج. أدخل كلمة المرور للمتابعة.'}
@@ -42,8 +279,8 @@ async function refreshAll(){
     renderChats();
     renderProjects();
 
-    $('lastUpdate').textContent =
-      'آخر تحديث: ' + new Date().toLocaleString('ar');
+   $('lastUpdate').textContent =
+  'آخر تحديث: ' + formatDateTime(Date.now(), true) + ' (توقيت اليمن)';
 
   } catch(e) {
     console.error('Central Admin overview error:', e);
@@ -54,9 +291,9 @@ async function refreshAll(){
     }
   }
 }
-  function renderOverview(){const ps=overview.projects||[];$('statOnline').textContent=ps.filter(x=>x.ok).length+' / 4';$('statRequests').textContent=requests.length;$('statChats').textContent=chats.length;$('statPending').textContent=requests.filter(x=>/انتظار|مراجعة/.test(x.status||'')).length;$('projectCards').innerHTML=ps.map(p=>`<div class="card project"><span class="dot ${p.ok?'ok':''}"></span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${esc(p.domain)}</small><small>${esc(p.message)}</small></div><span class="status ${p.ok?'ok':'err'}">${p.ok?'متصل':'غير متصل'}</span></div>`).join('');$('latestRows').innerHTML=requests.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(r=>`<tr><td>${esc(r.projectName)}</td><td>${esc(r.name||'-')}</td><td>${esc(r.reference||r.id)}</td><td>${esc(r.status)}</td><td>${esc(r.date||'-')}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد طلبات</td></tr>'}
+  function renderOverview(){const ps=overview.projects||[];$('statOnline').textContent=ps.filter(x=>x.ok).length+' / 4';$('statRequests').textContent=requests.length;$('statChats').textContent=chats.length;$('statPending').textContent=requests.filter(x=>/انتظار|مراجعة/.test(x.status||'')).length;$('projectCards').innerHTML=ps.map(p=>`<div class="card project"><span class="dot ${p.ok?'ok':''}"></span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${esc(p.domain)}</small><small>${esc(p.message)}</small></div><span class="status ${p.ok?'ok':'err'}">${p.ok?'متصل':'غير متصل'}</span></div>`).join('');$('latestRows').innerHTML=requests.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(r=>`<tr><td>${esc(r.projectName)}</td><td>${esc(r.name||'-')}</td><td>${esc(r.reference||r.id)}</td><td>${esc(r.status)}</td><td>${esc(formatDateTime(r.date))}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد طلبات</td></tr>'}
 function rawMarkup(r){const raw=r.raw||{};const skip=new Set(['_source','id','fullName','full_name','name','phone','mobile','whatsapp','email','status','createdAt','created_at','date','approvedAmount','aidAmount','feesAmount','adminNote']);const rows=Object.entries(raw).filter(([k,v])=>!skip.has(k)&&v!==null&&v!==''&&typeof v!=='object').map(([k,v])=>`<div class="meta"><small>${esc(k)}</small><b>${esc(v)}</b></div>`);const details=r.details?`<div class="req-detail">${esc(r.details)}</div>`:'';return details+(rows.length?`<div class="req-meta">${rows.join('')}</div>`:'')}
-function renderRequests(){const filter=$('requestFilter').value||'all',q=($('searchRequest').value||'').trim().toLowerCase();$('requestFilter').innerHTML='<option value="all">كل المواقع</option>'+PROJECTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');$('requestFilter').value=filter;const list=requests.filter(r=>(filter==='all'||r.projectId===filter)&&(!q||[r.name,r.phone,r.email,r.reference,r.nationalId,r.id,r.details].join(' ').toLowerCase().includes(q)));$('requestRows').innerHTML=list.map(r=>{const k=esc(r.projectId+'_'+r.id);return `<article class="request"><div class="req-head"><div><h3>${esc(r.name||'مقدم طلب')} <span class="status">${esc(r.status||'قيد الانتظار')}</span></h3><div class="muted">${esc(r.projectName)} · ${esc(r.domain)} · ${esc(r.source)}</div></div><div class="muted">${esc(r.date||'')}</div></div><div class="req-meta"><div class="meta"><small>رقم الطلب / المرجع</small><b>${esc(r.reference||r.id)}</b></div><div class="meta"><small>رقم الهوية</small><b>${esc(r.nationalId||'-')}</b></div><div class="meta"><small>الهاتف / واتساب</small><b dir="ltr">${esc(r.phone||'-')}</b></div><div class="meta"><small>البريد الإلكتروني</small><b>${esc(r.email||'-')}</b></div><div class="meta"><small>نوع الطلب</small><b>${esc(r.requestType||'-')}</b></div><div class="meta"><small>مصدر السجل</small><b>${esc(r.source||'-')}</b></div></div>${rawMarkup(r)}<div class="request-fields"><input id="amount_${k}" type="text" value="${esc(r.amount??0)}" placeholder="المبلغ المعتمد"><input id="fees_${k}" type="text" value="${esc(r.fees??0)}" placeholder="الرسوم"><select id="status_${k}"><option value="مقبول" ${/قبول|مقبول|نجاح/.test(r.status)?'selected':''}>موافقة</option><option value="مرفوض" ${/رفض|مرفوض/.test(r.status)?'selected':''}>رفض</option><option value="قيد الانتظار" ${(/انتظار/.test(r.status||'')||!/(قبول|مقبول|نجاح|رفض|مرفوض|انتظار|مراجعة)/.test(r.status||''))?'selected':''}>قيد الانتظار</option><option value="مراجعة" ${/مراجعة/.test(r.status)?'selected':''}>قيد المراجعة</option></select>${['p1','p3'].includes(r.projectId)?`<input id="note_${k}" style="grid-column:1/-1" placeholder="ملاحظة الإدارة" value="${esc(r.raw?.adminNote||'')}">`:''}</div><div class="actions"><button class="btn green" onclick="decide('${esc(r.projectId)}','${esc(r.id)}','${k}','مقبول')">✓ موافقة على الطلب</button><button class="btn red" onclick="decide('${esc(r.projectId)}','${esc(r.id)}','${k}','مرفوض')">✕ رفض الطلب</button><button class="btn primary" onclick="saveRequest('${esc(r.projectId)}','${esc(r.id)}','${k}')">حفظ التعديلات</button><button class="btn wa" onclick="sendWhatsApp('${esc(r.projectId)}','${esc(r.id)}','${k}')">واتساب</button><button class="btn blue" onclick="sendEmail('${esc(r.projectId)}','${esc(r.id)}','${k}')" ${r.email?'':'disabled'}>إيميل</button></div></article>`}).join('')||'<div class="card muted">لا توجد طلبات مطابقة. إذا تعذر الاتصال بأحد المواقع راجع حالة الربط في صفحة المواقع.</div>'}
+function renderRequests(){const filter=$('requestFilter').value||'all',q=($('searchRequest').value||'').trim().toLowerCase();$('requestFilter').innerHTML='<option value="all">كل المواقع</option>'+PROJECTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');$('requestFilter').value=filter;const list=requests.filter(r=>(filter==='all'||r.projectId===filter)&&(!q||[r.name,r.phone,r.email,r.reference,r.nationalId,r.id,r.details].join(' ').toLowerCase().includes(q)));$('requestRows').innerHTML=list.map(r=>{const k=esc(r.projectId+'_'+r.id);return `<article class="request"><div class="req-head"><div><h3>${esc(r.name||'مقدم طلب')} <span class="status">${esc(r.status||'قيد الانتظار')}</span></h3><div class="muted">${esc(r.projectName)} · ${esc(r.domain)} · ${esc(r.source)}</div></div><div class="muted">${esc(formatDateTime(r.date, true))}</div></div><div class="req-meta"><div class="meta"><small>رقم الطلب / المرجع</small><b>${esc(r.reference||r.id)}</b></div><div class="meta"><small>رقم الهوية</small><b>${esc(r.nationalId||'-')}</b></div><div class="meta"><small>الهاتف / واتساب</small><b dir="ltr">${esc(r.phone||'-')}</b></div><div class="meta"><small>البريد الإلكتروني</small><b>${esc(r.email||'-')}</b></div><div class="meta"><small>نوع الطلب</small><b>${esc(r.requestType||'-')}</b></div><div class="meta"><small>مصدر السجل</small><b>${esc(r.source||'-')}</b></div></div>${rawMarkup(r)}<div class="request-fields"><input id="amount_${k}" type="text" value="${esc(r.amount??0)}" placeholder="المبلغ المعتمد"><input id="fees_${k}" type="text" value="${esc(r.fees??0)}" placeholder="الرسوم"><select id="status_${k}"><option value="مقبول" ${/قبول|مقبول|نجاح/.test(r.status)?'selected':''}>موافقة</option><option value="مرفوض" ${/رفض|مرفوض/.test(r.status)?'selected':''}>رفض</option><option value="قيد الانتظار" ${(/انتظار/.test(r.status||'')||!/(قبول|مقبول|نجاح|رفض|مرفوض|انتظار|مراجعة)/.test(r.status||''))?'selected':''}>قيد الانتظار</option><option value="مراجعة" ${/مراجعة/.test(r.status)?'selected':''}>قيد المراجعة</option></select>${['p1','p3'].includes(r.projectId)?`<input id="note_${k}" style="grid-column:1/-1" placeholder="ملاحظة الإدارة" value="${esc(r.raw?.adminNote||'')}">`:''}</div><div class="actions"><button class="btn green" onclick="decide('${esc(r.projectId)}','${esc(r.id)}','${k}','مقبول')">✓ موافقة على الطلب</button><button class="btn red" onclick="decide('${esc(r.projectId)}','${esc(r.id)}','${k}','مرفوض')">✕ رفض الطلب</button><button class="btn primary" onclick="saveRequest('${esc(r.projectId)}','${esc(r.id)}','${k}')">حفظ التعديلات</button><button class="btn wa" onclick="sendWhatsApp('${esc(r.projectId)}','${esc(r.id)}','${k}')">واتساب</button><button class="btn blue" onclick="sendEmail('${esc(r.projectId)}','${esc(r.id)}','${k}')" ${r.email?'':'disabled'}>إيميل</button></div></article>`}).join('')||'<div class="card muted">لا توجد طلبات مطابقة. إذا تعذر الاتصال بأحد المواقع راجع حالة الربط في صفحة المواقع.</div>'}
 function getRequest(pid,id){return requests.find(x=>x.projectId===pid&&String(x.id)===String(id))}function vals(k){return {amount:$('amount_'+k)?.value??0,fees:$('fees_'+k)?.value??0,status:$('status_'+k)?.value||'قيد الانتظار',note:$('note_'+k)?.value||''}}
 async function saveRequest(pid,id,k){try{const r=getRequest(pid,id);if(!r)throw Error('لم يتم العثور على الطلب');const v=vals(k);await api('/api/application/update',{method:'POST',body:JSON.stringify({projectId:pid,id,source:r.source,requestType:r.requestType,...v})});toast('تم حفظ تحديث الطلب في الموقع الأصلي');await refreshAll()}catch(e){toast('فشل الحفظ: '+e.message)}}async function decide(pid,id,k,status){if(!confirm(status==='مقبول'?'تأكيد الموافقة على الطلب؟':'تأكيد رفض الطلب؟'))return;$('status_'+k).value=status;await saveRequest(pid,id,k)}
 function fill(t,r,v){return String(t||'').replace(/\{(name|id|status|amount|fees|note|phone|domain)\}/g,(_,key)=>String(({name:r.name||'',id:r.reference||r.id,status:v.status,amount:v.amount,fees:v.fees,note:v.note,phone:settings.supportPhone||'',domain:r.domain||''})[key]??''))}
@@ -64,7 +301,7 @@ function sendWhatsApp(pid,id,k){const r=getRequest(pid,id);if(!r)return;const v=
 function sendEmail(pid,id,k){const r=getRequest(pid,id);if(!r?.email)return;const v=vals(k),subject=fill(settings.emailSubject,r,v),body=fill(settings.emailTemplate,r,v);window.location.href=`mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
 async function loadSettings(){try{settings=await api('/api/settings');if(settings._warning)toast(settings._warning);$('supportPhone').value=settings.supportPhone||'';$('emailSubject').value=settings.emailSubject||'';$('emailTemplate').value=settings.emailTemplate||'';$('whatsappTemplate').value=settings.whatsappTemplate||''}catch(e){toast('تعذر تحميل إعدادات الرسائل: '+e.message)}}async function saveSettings(){const b={supportPhone:$('supportPhone').value,emailSubject:$('emailSubject').value,emailTemplate:$('emailTemplate').value,whatsappTemplate:$('whatsappTemplate').value};try{const d=await api('/api/settings',{method:'POST',body:JSON.stringify(b)});settings=d.settings;toast('تم حفظ إعدادات الرسائل')}catch(e){toast('تعذر حفظ الإعدادات: '+e.message)}}
 function renderChats(){if(!chats.length){$('chatList').innerHTML='<div class="muted">لا توجد محادثات من المصادر المتاحة</div>';return}$('chatList').innerHTML=chats.map(c=>`<div class="chat-item ${activeChat===c.key?'active':''}" onclick="selectChat('${encodeURIComponent(c.key)}')"><b>${esc(c.name||c.sid)}</b><small>${esc(c.projectName)} · ${esc(c.preview||'')}</small></div>`).join('')}
-function selectChat(encoded){const key=decodeURIComponent(encoded);activeChat=key;const c=chats.find(x=>x.key===key);if(!c)return;$('chatTitle').textContent=c.projectName+' — '+(c.name||c.sid);$('messages').innerHTML=(c.messages||[]).map(m=>`<div class="bubble ${m.sender==='admin'?'admin':'user'}">${esc(m.text||'[مرفق]')}<div class="muted">${esc(m.time||'')}</div></div>`).join('')||'لا توجد رسائل';$('chatReply').disabled=false;$('sendReply').disabled=false;renderChats()}
+function selectChat(encoded){const key=decodeURIComponent(encoded);activeChat=key;const c=chats.find(x=>x.key===key);if(!c)return;$('chatTitle').textContent=c.projectName+' — '+(c.name||c.sid);$('messages').innerHTML=(c.messages||[]).map(m=>`<div class="bubble ${m.sender==='admin'?'admin':'user'}">${esc(m.text||'[مرفق]')}<div class="muted">${esc(m.time ? formatDateTime(m.time, true) : '')}</div></div>`).join('')||'لا توجد رسائل';$('chatReply').disabled=false;$('sendReply').disabled=false;renderChats()}
 async function replyChat(){const c=chats.find(x=>x.key===activeChat),text=$('chatReply').value.trim();if(!c||!text)return;try{await api('/api/chat/reply',{method:'POST',body:JSON.stringify({projectId:c.projectId,sid:c.sid,text})});$('chatReply').value='';await refreshAll();activeChat=c.key;const fresh=chats.find(x=>x.key===activeChat);if(fresh)selectChat(encodeURIComponent(fresh.key));toast('تم إرسال الرد')}catch(e){toast('تعذر إرسال الرد: '+e.message)}}
 function renderProjects(){const ps=overview?.projects||[];$('projectDetails').innerHTML=PROJECTS.map(p=>{const s=ps.find(x=>x.id===p.id)||{};return `<div class="card"><b>${esc(p.name)}</b><div class="muted" dir="ltr">${esc(p.domain)}</div><p><span class="status ${s.ok?'ok':'err'}">${s.ok?'متصل':esc(s.message||'غير متصل')}</span></p><a href="${p.url}" target="_blank" rel="noopener">فتح الموقع ↗</a></div>`}).join('');$('publishTargets').innerHTML=PROJECTS.map(p=>`<label><input type="checkbox" value="${p.id}" checked> ${esc(p.name)}</label>`).join('')}
 async function publish(){const targets=[...document.querySelectorAll('#publishTargets input:checked')].map(x=>x.value),title=$('postTitle').value.trim(),content=$('postContent').value.trim();if(!targets.length||!title||!content){toast('حدد موقعاً واكتب العنوان والمحتوى');return}$('publishResults').textContent='جارٍ النشر...';try{const d=await api('/api/publish',{method:'POST',body:JSON.stringify({targets,title,titleEn:$('postTitleEn').value,summary:$('postSummary').value,image:$('postImage').value,keywords:$('postKeywords').value,content})});$('publishResults').innerHTML=(d.results||[]).map(x=>`<div style="padding:8px;border-bottom:1px solid #eee">${esc(x.projectName||x.projectId)} — <span class="status ${x.ok?'ok':'err'}">${x.ok?'تم النشر':esc(x.error||'فشل')}</span></div>`).join('');toast('انتهت عملية النشر؛ راجع النتيجة لكل موقع')}catch(e){$('publishResults').textContent=e.message}}
