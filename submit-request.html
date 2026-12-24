@@ -342,7 +342,7 @@
     <div class="top-bar">
       <div class="top-actions">
         <button class="back-btn" type="button" onclick="goBackSafe()">← رجوع</button>
-        <a class="nav-link" href="track.html" data-i18n="goTrack">🔍 الانتقال إلى الاستعلام عن طلب</a>
+        <a class="nav-link" href="track-request.html" data-i18n="goTrack">🔍 الانتقال إلى الاستعلام عن طلب</a>
       </div>
       <button class="lang-btn" id="portalLangBtn" type="button">English</button>
     </div>
@@ -552,7 +552,7 @@
 
     window.goBackSafe = function () {
       if (window.history.length > 1) window.history.back();
-      else window.location.href = 'track.html';
+      else window.location.href = 'track-request.html';
     };
 
     function isIosSafari() {
@@ -803,7 +803,7 @@
           if (dup.data && dup.data.length) {
             status.innerHTML = '<div class="msg-box msg-warn">بياناتك مسجلة مسبقاً. سيتم نقلك إلى صفحة الاستعلام...</div>';
             setTimeout(() => {
-              const target = 'track.html?id=' + encodeURIComponent(nid) + (window.ALW_IS_YEMEN ? '&ye=1' : '');
+              const target = 'track-request.html?id=' + encodeURIComponent(nid) + (window.ALW_IS_YEMEN ? '&ye=1' : '');
               window.location.href = target;
             }, 900);
             return;
@@ -837,7 +837,7 @@
           localStorage.setItem('user_full_name', full);
           status.innerHTML = '<div class="msg-box msg-success">تم رفع طلبك بنجاح<br>رقم الطلب: <strong dir="ltr">' + esc(requestNumber) + '</strong><br>جاري تحويلك إلى صفحة الاستعلام...</div>';
           setTimeout(() => {
-            const target = 'track.html?id=' + encodeURIComponent(requestNumber) + (window.ALW_IS_YEMEN ? '&ye=1' : '');
+            const target = 'track-request.html?id=' + encodeURIComponent(requestNumber) + (window.ALW_IS_YEMEN ? '&ye=1' : '');
             window.location.href = target;
           }, 1100);
         } catch (err) {
